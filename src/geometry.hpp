@@ -73,11 +73,15 @@ inline Quad refine(const cv::Mat& m,const Quad& q) {
                 for(int k=-count;k<=count;++k){
                     float z=value(m,p+n*(k*step));
                     s[k+count]=z;
+                    // The initial polygon encloses the lights. Avoid an adjacent
+                    // specular rim outside the hull and strokes deep inside it.
+                    if(!pass && (k < -3 || k > 6)) continue;
                     if(z>peak){ peak=z;center=k; }
                 }
                 if(!pass) {
                     for(int k=-count;k<center;++k){
-                        if(s[k+count]>.52f*peak && s[k+count]>=s[k+count+1]) {peak=s[k+count]; center=k; break;}
+                        if(k>=-3 && s[k+count]>.82f*peak &&
+                           s[k+count]>=s[k+count+1] && s[k+count]>=s[k+count-1]) {peak=s[k+count]; center=k; break;}
                     }
                 }
                 float w=0,y=0;

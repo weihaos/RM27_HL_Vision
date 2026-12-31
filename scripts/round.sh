@@ -18,3 +18,5 @@ taskset -c 2 build/rm27_bench data/red-3.mp4 --csv "$dir/speed.csv" --tag "$id"
 python3 tools/diagnose.py "$dir" > "$dir/video_stats.json"
 python3 tools/evaluate.py labels/dev "$dir" -o "$dir/far.json"
 python3 tools/devset.py "$dir"
+python3 tools/devset.py "$dir" --refs
+python3 tools/devset.py "$dir" --split wide

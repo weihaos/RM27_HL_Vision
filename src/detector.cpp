@@ -88,23 +88,23 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 }
             }
             Quad q;
-            if(peak<80 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
+            if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);
             lap(t.refine);
             float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
             float height=.5f*(length(q[2]-q[1])+length(q[3]-q[0]));
-            if(height<13 || width<5 || (width<9 && height<15)) continue;
+            if(height<13 || width<4 || (width<9 && height<15)) continue;
             lap(t.geometry);
             auto d=classify(m.light,q,color);
             const bool tiny=height<25;
             float initRatio=aspect(initial);
             bool reliable=width>=8 && width/height>=.32f && d.score>=.60f &&
                 d.margin>=.04f && d.rail>=.38f;
-            if(tiny && (d.score<.69f || d.margin<.09f)) reliable=false;
-            if(width/height<.72f && d.score<.70f) reliable=false;
-            if(!reliable && initRatio<.78f && initRatio>.20f && peak>=95) {
+            if(tiny && (d.score<.66f || d.margin<.065f)) reliable=false;
+            if(width/height<.72f && d.score<.67f) reliable=false;
+            if(!reliable && initRatio<.92f && initRatio>.20f && peak>=95) {
                 // Three-sided panels. A missing rail can pull the fit onto a stroke.
                 // For unresolved LED spacing, regularize the hull toward the fitted
                 // ridge instead of extrapolating an entire side from a few pixels.
@@ -134,14 +134,14 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                         alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
                         probe(alt);
                     }
-                    if(!tiny && initRatio<.52f && rank<.78f){
+                    if(initRatio<.66f && rank<.78f){
                         alt=q;
-                        alt[k]+=(q[k]-q[k^1])*.40f;
-                        alt[3-k]+=(q[3-k]-q[(3-k)^1])*.40f;
+                        alt[k]+=(q[k]-q[k^1])*.34f;
+                        alt[3-k]+=(q[3-k]-q[(3-k)^1])*.34f;
                         probe(alt);
                     }
                 }
-                reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.12f);
+                reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.10f);
             }
             lap(t.classify);
             float ratio=aspect(d.quad);
