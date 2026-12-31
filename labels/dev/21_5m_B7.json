@@ -1,0 +1,10 @@
+[
+{"frame": 60, "objects": [{"box": [842, 470, 866, 489], "team": "blue", "label": "7"}], "ignore": [[789, 464, 802, 487]]},
+{"frame": 149, "objects": [{"box": [600, 476, 623, 496], "team": "blue", "label": "7"}], "ignore": []},
+{"frame": 239, "objects": [{"box": [321, 480, 346, 501], "team": "blue", "label": "7"}], "ignore": [[391, 470, 405, 497]]},
+{"frame": 328, "objects": [{"box": [636, 477, 659, 497], "team": "blue", "label": "7"}], "ignore": []},
+{"frame": 418, "objects": [{"box": [878, 472, 902, 492], "team": "blue", "label": "7"}], "ignore": [[820, 466, 834, 491]]},
+{"frame": 507, "objects": [{"box": [621, 475, 645, 495], "team": "blue", "label": "7"}], "ignore": []},
+{"frame": 597, "objects": [{"box": [315, 480, 340, 500], "team": "blue", "label": "7"}], "ignore": [[384, 471, 399, 496]]},
+{"frame": 686, "objects": [{"box": [460, 474, 482, 493], "team": "blue", "label": "7"}], "ignore": []}
+]

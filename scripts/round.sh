@@ -15,3 +15,5 @@ for f in red-3 syn27 syn2701 official/21_5m_B7 official/11_5m_R7; do
   fi
 done
 taskset -c 2 build/rm27_bench data/red-3.mp4 --csv "$dir/speed.csv" --tag "$id"
+python3 tools/diagnose.py "$dir" > "$dir/video_stats.json"
+python3 tools/evaluate.py labels/dev "$dir" -o "$dir/far.json"

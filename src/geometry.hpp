@@ -50,7 +50,8 @@ inline float value(const cv::Mat& m,P p) {
     auto a=m.ptr(y)+x,b=a+m.step;
     return (a[0]+dx*(a[1]-a[0]))*(1-dy)+(b[0]+dx*(b[1]-b[0]))*dy;
 }
-// Sample across each luminous ridge, then solve the tiny weighted normal equations.
+// Search both sides of a chamfered outline. Its chord may lie inside the LED line.
+// Recenter the probes before fitting the narrower, symmetric second pass.
 inline Quad refine(const cv::Mat& m,const Quad& q) {
     struct Line {P p,d;};
     Line lines[4];
@@ -58,31 +59,58 @@ inline Quad refine(const cv::Mat& m,const Quad& q) {
         P a=q[i],v=q[(i+1)%4]-a;
         P n=P(-v.y,v.x)/length(v);
         float span=.5f*(length(q[(i+3)%4]-a)+length(q[(i+2)%4]-q[(i+1)%4]));
-        float h=std::clamp(span*.105f,2.f,11.f);
-        float sw=0,sx=0,sy=0,sxx=0,sxy=0;
-        for(int j=-10;j<=10;++j){
-            float x=j*.036f;
-            P p=a+v*(.5f+x);
-            float s[15],peak=0;
-            for(int k=0;k<15;++k){
-                s[k]=value(m,p+n*((k-5)*h/9));
-                peak=std::max(peak,s[k]);
+        float mid=0,slope=0;
+        for(int pass=0;pass<2;++pass){
+            float h=pass?std::clamp(span*.062f,1.65f,7.f):std::clamp(span*.165f,3.f,15.f);
+            int count=pass?4:8;
+            float step=h/count;
+            float weights[17],offsets[17];
+            for(int j=-8;j<=8;++j){
+                float x=j*.045f, expected=mid+slope*x;
+                P p=a+v*(.5f+x)+n*expected;
+                float s[17],peak=0;
+                int center=0;
+                for(int k=-count;k<=count;++k){
+                    float z=value(m,p+n*(k*step));
+                    s[k+count]=z;
+                    if(z>peak){ peak=z;center=k; }
+                }
+                if(!pass) {
+                    for(int k=-count;k<center;++k){
+                        if(s[k+count]>.52f*peak && s[k+count]>=s[k+count+1]) {peak=s[k+count]; center=k; break;}
+                    }
+                }
+                float w=0,y=0;
+                if(peak>23) {
+                    float sum=0,t=0;
+                    int start=std::max(-count,center-2),end=std::min(count,center+2);
+                    for(int k=start;k<=end;++k){
+                        float u=std::max(0.f,s[k+count]-.45f*peak);
+                        t+=k*u;sum+=u;
+                    }
+                    y=expected+t*step/sum;
+                    w=std::min(1.f,peak/115);
+                }
+                weights[j+8]=w; offsets[j+8]=y;
             }
-            if(peak<28) continue;
-            float sum=0,t=0;
-            for(int k=0;k<15;++k){
-                float w=std::max(0.f,s[k]-.4f*peak);
-                t+=(k-5)*w;sum+=w;
+            for(int round=0;round<2;++round){
+                float sw=0,sx=0,sy=0,sxx=0,sxy=0;
+                for(int j=-8;j<=8;++j){
+                    float x=j*.045f, y=offsets[j+8], w=weights[j+8];
+                    if(round) {
+                        float error=(y-mid-slope*x)/(step*1.5f);
+                        w/=1+error*error;
+                    }
+                    sw+=w;sx+=w*x;sy+=w*y;sxx+=w*x*x;sxy+=w*x*y;
+                }
+                float den=sw*sxx-sx*sx;
+                if(sw<3 || den<.1f) break;
+                float trial=(sw*sxy-sx*sy)/den;
+                if(std::abs(trial)>std::max(5.f,.28f*span)) break;
+                slope=trial;mid=(sy-slope*sx)/sw;
             }
-            float y=t*h/(9*sum), w=std::min(1.f,peak/120);
-            sw+=w;sx+=w*x;sy+=w*y;sxx+=w*x*x;sxy+=w*x*y;
         }
-        lines[i]={a,v};
-        float den=sw*sxx-sx*sx;
-        if(sw<4 || den<.1f) continue;
-        float slope=(sw*sxy-sx*sy)/den;
-        float mid=(sy-slope*sx)/sw;
-        if(std::abs(slope)<2*h) lines[i]={a+n*(mid-.5f*slope),v+n*slope};
+        lines[i]={a+n*(mid-.5f*slope),v+n*slope};
     }
     Quad out;
     for(int i=0;i<4;++i){
