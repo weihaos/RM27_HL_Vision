@@ -78,7 +78,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             int w=std::min(src.cols,(b.x+b.width)*step+6)-x,h=std::min(src.rows,(b.y+b.height)*step+6)-y;
             cv::Rect crop{x,y,raw?w&~1:w,raw?h&~1:h};
             cv::Mat patch=src(crop);
-            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR_EA); patch=m.bgr; }
+            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR); patch=m.bgr; }
             // Allocate a single reusable scratch arena for both planes.
             if(m.arena.rows<2*h || m.arena.cols<w)
                 m.arena.create(std::max(2*h,m.arena.rows),std::max(w,m.arena.cols),CV_8U);
@@ -97,7 +97,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             }
             if(raw){
                 // Filter the signed opponent signal before fitting the mask.
-                cv::GaussianBlur(m.signal,m.signal,{3,3},0);
+                cv::GaussianBlur(m.signal,m.signal,{3,3},0,0,cv::BORDER_DEFAULT|cv::BORDER_ISOLATED);
                 peak=0;
                 for(int row=0;row<patch.rows;++row){
                     const auto s=patch.ptr(row),o=m.signal.ptr(row);
