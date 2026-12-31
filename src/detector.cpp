@@ -16,7 +16,7 @@ struct Detector::Impl {
     Candidates components;
     cv::Mat red,blue,signal,light,bgr,arena;
     explicit Impl(Config c):cfg(c){
-        if(c.stride<1 || c.stride>4 || c.threshold<1 || c.threshold>254)
+        if(!(c.minMargin>=0 && c.minScore>=0 && c.minRail>=0) || c.stride<1 || c.stride>4 || c.threshold<1 || c.threshold>254)
             throw std::invalid_argument("bad scan configuration");
     }
 };
@@ -35,6 +35,8 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
         last=end;
     };
     const bool raw=format==Format::BayerRG8;
+    if((!raw && format!=Format::BGR8) || (team!=Team::Both && team!=Team::Blue && team!=Team::Red))
+        throw std::invalid_argument("invalid input format or team");
     if(image.empty() || image.dims!=2 || image.type()!=(raw?CV_8UC1:CV_8UC3))
         throw std::invalid_argument("expected BGR8 or RGGB8 image");
     if(roi==cv::Rect()) roi={0,0,image.cols,image.rows};
@@ -65,7 +67,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
         const auto& boxes=m.components.extract(mask,step);
         lap(t.candidates);
         for(auto b:boxes){
-            if(b.height*step<13 || b.width*step<10 || b.width>2.3*b.height || b.width<.13*b.height) continue;
+            if(b.height*step<15 || b.width*step<10 || b.width>2.3*b.height || b.width<.13*b.height) continue;
             int x=std::max(0,b.x*step-4)&~1,y=std::max(0,b.y*step-4)&~1;
             int w=std::min(src.cols,(b.x+b.width)*step+6)-x,h=std::min(src.rows,(b.y+b.height)*step+6)-y;
             cv::Rect crop{x,y,raw?w&~1:w,raw?h&~1:h};
@@ -91,14 +93,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
-            // Bright achromatic trim is adjacent to the colored frame. Saturate
-            // luminance only in the edge estimator, preserving the glyph samples.
-            for(int row=0;row<m.signal.rows;++row){
-                auto chroma=m.signal.ptr(row), light=m.light.ptr(row);
-                for(int j=0;j<m.signal.cols;++j)
-                    chroma[j]=std::min(int(light[j]),24+3*int(chroma[j]));
-            }
-            q=refine(m.signal,q);
+            q=refine(m.light,q);
             lap(t.refine);
             float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
             float height=.5f*(length(q[2]-q[1])+length(q[3]-q[0]));
@@ -145,6 +140,27 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                         alt=q;
                         alt[k]+=(q[k]-q[k^1])*.34f;
                         alt[3-k]+=(q[3-k]-q[(3-k)^1])*.34f;
+                        probe(alt);
+                    }
+                }
+                // A small unresolved side can be corrupted by white housing glare.
+                // Use a second signal only on weak small hypotheses, before rejecting.
+                if(tiny && rank<.69f){
+                    lap(t.classify);
+                    for(int row=0;row<m.signal.rows;++row){
+                        auto chroma=m.signal.ptr(row), light=m.light.ptr(row);
+                        for(int j=0;j<m.signal.cols;++j)
+                            chroma[j]=std::min(int(light[j]),24+3*int(chroma[j]));
+                    }
+                    Quad guided=refine(m.signal,initial);
+                    lap(t.refine);
+                    int k=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
+                    for(float f:{.02f,.13f,.24f}){
+                        Quad temp;
+                        for(int j=0;j<4;++j) temp[j]=initial[j]*.52f+guided[j]*.48f;
+                        for(int j=0;j<4;++j) alt[j]=temp[j]*.95f+temp[j^3]*.05f;
+                        alt[k]+=(alt[k]-alt[k^1])*f;
+                        alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
                         probe(alt);
                     }
                 }

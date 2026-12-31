@@ -20,8 +20,8 @@ struct Timing { // milliseconds, per call
     double preprocess=0, candidates=0, geometry=0, refine=0, classify=0, postprocess=0;
 };
 struct Config {
-    int threshold=48;
-    float minScore=.6f, minMargin=.04f, minRail=.30f;
+    int threshold=36;
+    float minScore=.55f, minMargin=.04f, minRail=.30f;
     int stride=4;
     bool parallel=false;
 };
