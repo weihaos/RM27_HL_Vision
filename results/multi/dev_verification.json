@@ -1,0 +1,12 @@
+{
+  "split": "dev",
+  "domain": "synthetic_only",
+  "status": "pass",
+  "binary_sha256": "0c2d2ffc5710a6331b915de10429ed8215a27210d6e49d564e71fa5580b88b36",
+  "manifest_sha256": "9282b0f2e7a8fef5984f9bd191b5d79592d8e725bccf664da81a3c0e73653a85",
+  "primary_rows": 350,
+  "track_rows": 516,
+  "precision": 1.0,
+  "recall": 0.968609865470852,
+  "mean_center_error_m": 0.028585514807852066
+}

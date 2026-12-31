@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "0c2d2ffc5710a6331b915de10429ed8215a27210d6e49d564e71fa5580b88b36",
+  "manifest_sha256": "5c18dba9ef3714f47cd0bdd81d9124e5b2150719c02d5d81ed271d710aeaf473",
+  "flags": [
+    "--multi",
+    "--radius-m",
+    "0.25",
+    "--second-radius-m",
+    "0.25"
+  ],
+  "predictions": {
+    "crossing": "c49a6b48161d65112c0ac1f9f0816602785ed9f6fae55acfa35738edd7c19ea5",
+    "mixed": "ee4609aa559627232e41b50b25866e2a6733fd3c33c1e142cd6cd8977a54ee13"
+  }
+}

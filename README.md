@@ -1,8 +1,10 @@
 # RM27_HL_Vision
 
-面向 RoboMaster 2027 点阵装甲板的独立 C++17 库。CPU 单帧检测，可读入 BGR8 和 BayerRG8，支持红蓝双检、单色和指定 ROI。没有神经网络、依赖上一帧的判定、串口或执行机构代码。此目录与原 Python 工程分离。
+面向 RoboMaster 2027 点阵装甲板的独立 C++17 库。CPU 单帧检测，可读入 BGR8 和 BayerRG8，支持红蓝双检、单色和指定 ROI。单帧检测独立完成，跨帧关联由可选跟踪器处理。没有神经网络、串口或执行机构代码。此目录与原 Python 工程分离。
 
-**相机坐标系位姿**　1.1 开发版增加 [RM27::pose 接口](reports/pose.md) 及 [单独测试](experiments/pose.md)。传入匹配的针孔标定，可取得中心视线 yaw 和 pitch。再给出发光框的中心线间距，可得到三维位置、距离、旋转矩阵和双解警告。同济示例内参及[2027 发光框照片估算值](reports/armor_dimensions.md)仅供离线试算。
+**1.2 多车跟踪**　新增[多车关联、非等半径整车模型](experiments/multi.md)、[棋盘自动标定](reports/calibration.md)和[独立评分](reports/multi_independent.md)。只要一组车心角度时使用 `--multi-only`。独立合成测试的逐车精确率为 99.89%，召回率为 97.98%，实拍多车与本机标定尚待验证。
+
+**相机坐标系位姿**　1.1 版增加 [RM27::pose 接口](reports/pose.md) 及 [单独测试](experiments/pose.md)。传入匹配的针孔标定，可取得中心视线 yaw 和 pitch。再给出发光框的中心线间距，可得到三维位置、距离、旋转矩阵和双解警告。同济示例内参及[2027 发光框照片估算值](reports/armor_dimensions.md)仅供离线试算。
 
 **检测器验收结论**　本机检测耗时达标。实拍逐板召回、泛化分类率和 0.5 px 角点目标尚未全部通过。发布版采用 E20 的 BGR 角点定位和 E17 的 Bayer 前端，算法冻结于 `rm27-frozen-release`，完整交付标签为 `v1.0.0`。
 
@@ -41,7 +43,50 @@ python3 benchmarks/analyze.py results/demo/matrix.csv
 
 视频工具逐帧输出 JSONL，参数有 `--team red|blue|both`、`--threads 2` 和 `--bayer`。最后一个选项从解码后的 BGR 采样生成模拟 RGGB，仅覆盖软件路径。基准默认每轮先预热 300 次，再计时 10000 次，共三轮。完整运行见 [benchmarks](benchmarks/README.md)。
 
-## 整车中心跟踪
+## 多车跟踪和自动标定
+
+每帧只需要一组车心 Pitch、Yaw 时，在 C++ 使用 `MultiBodyTracker::update()` 返回的 `primary`，在视频程序使用 `--multi-only` 并读取 `body`。同一条轨迹可交替使用来自同车不同面的装甲板。未观测到车时输出空值。仅需某块板的角度时用 `--primary-only`。
+
+```bash
+# 打印时选择 A4 横向、实际大小 100%，实测格长和两条 100 mm 线
+python3 tools/checkerboard.py dist/board.pdf
+
+# 视频或照片目录均可，按打印实测值修改格长
+python3 tools/calibrate.py checkerboard.mp4 configs/local/intrinsics.yml \
+  --cols 9 --rows 6 --square-mm 25
+
+# 确认本机镜头和发光边中心距后，写入另一份含板尺寸的配置
+python3 tools/calibrate.py checkerboard.mp4 configs/local/camera.yml \
+  --cols 9 --rows 6 --square-mm 25 --measured \
+  --plate-mm "${RAIL_WIDTH_MM:?请设置实测宽度}" "${RAIL_HEIGHT_MM:?请设置实测高度}"
+
+# 启用两组半径独立估计，初值可以相同，每帧最多输出一个车心
+build-release/rm27_video input.mp4 out.jsonl --pose configs/local/camera.yml \
+  --multi-only --radius-m 0.25 --second-radius-m 0.25
+
+# 导出每帧单主车 CSV、所有实测轨迹 CSV、JSONL 与视频
+python3 tools/pose_export.py input.mp4 dist/replay --multi \
+  --pose configs/local/camera.yml --second-radius-m 0.25
+```
+
+仅有内参且未填写发光框间距时，可用 `--primary-only` 求单板中心视线角。求 XYZ、距离和整车中心需要正确的尺寸。仅在各类板共用同一实测尺寸时使用全局 `--plate-mm`。示例内参、估算尺寸和半径先验均不能替代本机实测。模型假设相机固定、四板同高、旋转轴平行相机 Y 轴。
+
+- [相机标定与质量检查](reports/calibration.md) · [多车接口和迭代记录](experiments/multi.md) · [实拍二维标注](reports/real_tracks.md)
+- [独立合成验收](reports/multi_independent.md) · [数据集和评分规则](reports/multitrack_eval.md) · [原始指标](results/multi/)
+
+### 一键回归
+
+```bash
+python3 -B scripts/verify_multi.py
+# 如果有配套的独立验收包，可以仅凭冻结记录复核分数
+python3 -B scripts/rescore_multi.py dist/RM27-holdout.zip
+```
+
+第一条命令构建 C++ 工程、运行 CTest 和 Python 单元测试，生成两段合成开发视频，逐帧测试并二次评分。它会核对单车主输出、多车诊断及 CSV，默认把记录写入新的 `data/verify-*`，不运行独立测试。需要 Python 3.10、NumPy、OpenCV 含 FFV1 解码与编码，安装 poppler-utils 后还会检查 PDF 角点。开发回归阈值为逐车精确率至少 99%、召回率至少 95%、匹配车心平均误差小于 40 mm，并检查空场、隐藏车、可见期 ID 及主输出一致性。这些阈值用于发现开发回退，原始实拍逐板验收目标保持不变。
+
+第二条命令读取单独提供的合成验收包，在临时目录核对文件与冻结摘要，重新计算分数并逐字节比较报告。全程不执行检测器，不改写原始预测。换平台后若数值库存在浮点差异，逐字节检查也可能失败。
+
+## 单车中心跟踪
 
 `--body` 适合固定相机下单台四板机器人的离线回放。它把同帧一块或两块装甲板关联到车体模型，每帧只导出一组**车身旋转中心**的 XYZ、距离、Pitch、Yaw 和角速度。无可靠观测时返回空值。若需要一块可见板的中心，继续使用下节的默认模式。两种角度代表不同的空间点。
 

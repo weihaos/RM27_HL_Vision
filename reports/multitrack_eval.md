@@ -1,10 +1,12 @@
 # 离线多车合成验收
 
+复核本次冻结报告建议运行 `python3 -B scripts/rescore_multi.py dist/RM27-holdout.zip`。开发和回归用 `python3 -B scripts/verify_multi.py`。以下是手工运行流程，每次推理需使用新目录，`--run` 会在指定目录写预测。重新评分时只用 `--score-only`。同一组独立真值公布后不再作为新版本的盲测集。
+
 仅使用独立合成视频，输出单位为米、度和弧度每秒。Python 3.10、NumPy、OpenCV 和 FFV1 编解码器已在本机验证。将 `tools/multitrack_eval.py` 与工程已有的 `tools/body_synth.py`、`tools/synthetic_stress.py`、`configs/patterns.json` 和 `configs/pose_synthetic.yml` 一起使用。
 
 ```bash
 python3 -B tools/multitrack_eval.py --dir data/multi-dev --split dev --prepare
-python3 -B tools/multitrack_eval.py --dir data/multi-dev --run build-multi/rm27_video
+python3 -B tools/multitrack_eval.py --dir data/multi-dev --run build-release/rm27_video
 python3 -B tools/multitrack_eval.py --dir data/multi-dev --score-only
 python3 -B tools/multitrack_eval.py --dir data/multi-test --split holdout --prepare
 ```
@@ -12,7 +14,7 @@ python3 -B tools/multitrack_eval.py --dir data/multi-test --split holdout --prep
 代码冻结后，仅用确定的版本运行独立验收。
 
 ```bash
-python3 -B tools/multitrack_eval.py --dir data/multi-test --run build-multi/rm27_video
+python3 -B tools/multitrack_eval.py --dir data/multi-test --run build-release/rm27_video
 python3 -B tools/multitrack_eval.py --dir data/multi-test --score-only
 ```
 

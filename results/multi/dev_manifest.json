@@ -1,0 +1,16 @@
+{
+  "split": "dev",
+  "sources": {
+    "configs/pose_synthetic.yml": "baf386ed9a618bceca523e82e16a448fd96258bed04eba99f4b6e55fc4a989bb",
+    "configs/patterns.json": "5e51c4a476899278d88416a4f0ace9bdaf1c1bde530b9d704be457712fbedd95",
+    "tools/multitrack_eval.py": "c3eaf01493bdc3f9c2bb165741545053fcd5c829f63741751fabef6cab3c527b",
+    "tools/body_synth.py": "dd3fb55d9683e12f3d1041e157db055f684ecdcc7e781e5c15a7d7f97c977d98",
+    "tools/synthetic_stress.py": "1ca815e45744a9f87387b34ed8c53deb4d3110f13e38f7783d75aebe59d03d2e"
+  },
+  "files": {
+    "crossing.avi": "f0e398c2ec447c52cb58cb286bd7bdcf7a162673f3ae668db8ec71b43722fb72",
+    "crossing.json": "d2cdf6f5bc6b765e548a12b29685f2956f9388ec0892a9a8991fe06564d0ac5a",
+    "mixed.avi": "c54ddbf434057a46a35f23e5814cf56be1fce9d564fa5c326e03acc56b598696",
+    "mixed.json": "d588be8c21abd202c985afc3c8e3fbbf48e33d21321314af6d9d1e99ceb0cf65"
+  }
+}

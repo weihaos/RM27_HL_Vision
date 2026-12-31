@@ -1,0 +1,77 @@
+{
+  "iou": 0.5,
+  "labeled_frames": 34,
+  "ignored_frames": 864,
+  "tp": 29,
+  "fp": 5,
+  "fn": 5,
+  "precision": 0.8529411764705882,
+  "recall": 0.8529411764705882,
+  "f1": 0.8529411764705882,
+  "occluded": 0,
+  "occluded_recall": null,
+  "adjacent_matches": 0,
+  "id_switches": 0,
+  "gap_id_changes": 0,
+  "empty_frames": 0,
+  "empty_fp": 0,
+  "empty_false_frames": 0,
+  "empty_false_rate": null,
+  "errors": [
+    {
+      "frame": 85,
+      "event": "fn",
+      "id": "single"
+    },
+    {
+      "frame": 85,
+      "event": "fp",
+      "track_id": 1
+    },
+    {
+      "frame": 306,
+      "event": "fn",
+      "id": "single"
+    },
+    {
+      "frame": 306,
+      "event": "fp",
+      "track_id": 1
+    },
+    {
+      "frame": 544,
+      "event": "fn",
+      "id": "single"
+    },
+    {
+      "frame": 544,
+      "event": "fp",
+      "track_id": 1
+    },
+    {
+      "frame": 709,
+      "event": "fn",
+      "id": "single"
+    },
+    {
+      "frame": 709,
+      "event": "fp",
+      "track_id": 1
+    },
+    {
+      "frame": 873,
+      "event": "fn",
+      "id": "single"
+    },
+    {
+      "frame": 873,
+      "event": "fp",
+      "track_id": 1
+    }
+  ],
+  "domain": "single_real_vehicle_development_only",
+  "source": "red-3.mp4",
+  "source_sha256": "88208f9c4357f9c739c32591a69263e5add09a7cd74a64ada615e3a67a3dc4dd",
+  "annotations_sha256": "3df4467bf3692dd78b70f2ba223c98aa1c7919c62cd8528d82d444833e35a67b",
+  "selection": "union of plate boxes on 34/47 annotated frames without ignore regions, no occlusion labels or metric reference"
+}
