@@ -45,6 +45,10 @@ void inspect(const cv::Mat& bgr, rm27::Detector& detector,
 
 在视频循环外构造 `rm27::PoseSolver solver(rm27::loadPoseConfig("camera.yml"));`。基于本机标定创建单独的 OpenCV YAML 文件，填入 image_width、image_height、camera_matrix 和 distort_coeffs。支持扁平序列或 OpenCV 矩阵，畸变也支持 distortion_coefficients 键。只适用于针孔相机，已校正图像使用校正后的内参和空畸变数组。显式鱼眼模型会被拒绝。未知型号不要套用针孔四参数。含尺寸的写法见合成示例。可通过 `plate_sizes_m` 下的 `all` 配置通用宽高，也可只写 `id1`、`id3`、`id4`、`id7`、`base`、`outpost` 中实测过的类别，每项形如 `[宽度米, 高度米]`。分辨率不匹配会抛出异常。
 
+## 每帧只用一组角度
+
+调用 [PrimarySelector](../include/rm27/primary.hpp) 从同帧各块板中选一块，或在 `rm27_video` 使用 `--pose 相机.yml --primary-only`。此时 JSONL 只含帧号、分段耗时和 `primary`。有观测时同时读取其 `pitch_deg` 与 `yaw_deg`，无有效观测时 `primary` 为 null。去掉 `--primary-only` 可同时查看全部板的解算记录。见[调用示例与单板输出回放](../experiments/primary.md)。
+
 ## 输出约定
 
 相机原点为光心，+X 向右，+Y 向下，+Z 向前。距离为三维欧氏范数，光轴深度为 Z。yaw 向右为正，pitch 向上为正，单位为度。板坐标以灯框中心为原点，正视时 +X 向右，+Y 向下，+Z 进入板面。

@@ -46,14 +46,15 @@ python3 benchmarks/analyze.py results/demo/matrix.csv
 使用上面的 Release 构建，准备一段本地恒定帧率视频。检测与位姿解算在 C++ 中逐帧执行。Python 导出 CSV 并绘制回放，需安装 NumPy、OpenCV、Pillow 9 以上、Noto Sans CJK 和 DejaVu 字体，以及带 libx264 的 FFmpeg。以下示例使用 [GKD-RM-Lab 的 red-3.mp4](https://github.com/GKD-RM-Lab/rm-armor27/blob/main/examples/red-3.mp4)，仅供检查输出格式与视频效果。实拍素材和衍生视频不随仓库分发。
 
 ```bash
-python3 tools/pose_export.py data/red-3.mp4 dist/pose-demo \
+python3 tools/pose_export.py data/red-3.mp4 dist/primary-demo \
   --pose configs/pose_rm27_photo_720.yml \
   --note '同济参考内参   /   发光框估算 111 × 98 mm' --credit GKD-RM-Lab
 ```
 
-输出目录包含带放大图的 `RM27-pose.mp4`、每块板一行的 `RM27-pose.csv` 和完整的 `predictions.jsonl`。再次执行会更新同名输出。只需数据时加 `--csv-only`，不依赖 Pillow、字体或 FFmpeg 命令行。自定义构建目录可加 `--exe build-pose/rm27_video`。
+默认每帧只选一块板，导出 `RM27-primary.mp4`、每帧一行的 `RM27-primary.csv` 和 `primary.jsonl`。取 `primary.pitch_deg` 和 `primary.yaw_deg`，两者始终来自同一块板。无有效观测时 JSON 为 `"primary": null`，CSV 标记 `valid=0`，角度和距离留空。[C++ 接口与换板实验](experiments/primary.md)说明了同号多板、断帧和旋转时的处理。
 
-- 画面保留原视频比例。A、B 是当帧显示顺序，优先选择有完整解的板，再按四边形面积降序。它们不表示跨帧身份。CSV 包含全部检测，`frame` 和 `detection_index` 从 0 开始，可直接定位 JSONL 对应记录。
+- 使用 `--team red` 或 `--team blue` 指定颜色。默认双检。若只需数据，添加 `--csv-only`，无需安装 Pillow、字体或 FFmpeg 命令行。自定义构建目录可加 `--exe build-pose/rm27_video`。
+- 多板诊断加 `--all-boards`，保留原来的 `RM27-pose.mp4`、逐板的 `RM27-pose.csv` 和 `predictions.jsonl`。A、B 是当帧显示顺序，优先选择有完整解的板，再按面积降序，和主板选择相互独立。`frame` 和原始检测索引 `detection_index` 从 0 开始。
 - X 向右、Y 向下、Z 向前，单位为米。距离为 XYZ 的欧氏范数。Pitch 向上为正，Yaw 向右为正，单位为度。完整解取 `best.bearing`，即相机到板中心的方向。标出“朝向双解”时，板面法线方向仍有歧义。
 - 未配置尺寸时只显示 `ray` 视线角。解算被拒时数值为空，不沿用上一帧。`reference_only=1` 表示本次为试算。同济样例与原片相机没有匹配标定，111 × 98 mm 来自附录灯效图的估算。实际误差需实机测量。
 
