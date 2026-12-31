@@ -20,8 +20,17 @@ inline float aspect(const Quad& q) {
 }
 inline bool initialize(const cv::Mat& signal,int th,Quad& q) {
     std::vector<cv::Point> pts,hull,poly;
-    cv::findNonZero(signal>th,pts);
-    if(pts.size()<22) return false;
+    // Row extrema preserve the exact convex hull and discard the bright interior.
+    pts.reserve(2*signal.rows);
+    for(int y=0;y<signal.rows;++y){
+        auto row=signal.ptr(y);
+        int l=0,r=signal.cols-1;
+        while(l<=r && row[l]<=th) ++l;
+        if(l>r) continue;
+        while(r>l && row[r]<=th) --r;
+        pts.emplace_back(l,y);pts.emplace_back(r,y);
+    }
+    if(pts.size()<14) return false;
     cv::convexHull(pts,hull);
     auto bounds=cv::boundingRect(hull);
     if(bounds.height<10 || cv::contourArea(hull)<.32*bounds.area()) return false;

@@ -19,16 +19,25 @@ struct Map {
     }
 };
 constexpr int cells=14*12;
+// Precompute sub-cell phase offsets. Sample the original image only once.
+// Blur of 0.7 LED pitches models the loss of contrast at small sizes.
 struct Bank {
-    alignas(32) float patterns[6][cells];
+    alignas(32) float patterns[6][9][cells];
     Bank(){
-        for(int k=0;k<6;++k){
-            float sum=0;
+        for(int k=0;k<6;++k) for(int j=0;j<9;++j){
+            float sum=0,sq=0;
             int i=0;
-            for(int y=2;y<14;++y)
-                for(int x=2;x<16;++x) sum+=(patterns[k][i++]=(codes[k][y]>>x)&1);
-            float norm=std::sqrt(sum-sum*sum/cells);
-            for(auto& a:patterns[k]) a=(a-sum/cells)/norm;
+            for(int y=2;y<14;++y) for(int x=2;x<16;++x){
+                float v=0;
+                for(int b=1;b<15;++b) for(int a=1;a<17;++a){
+                    if(!((codes[k][b]>>a)&1)) continue;
+                    float dx=x-a+(j%3-1)*.75f,dy=y-b+(j/3-1)*.55f;
+                    v+=std::exp(-(dx*dx+dy*dy));
+                }
+                sum+=v;sq+=v*v;patterns[k][j][i++]=v;
+            }
+            float norm=std::sqrt(sq-sum*sum/cells);
+            for(auto& a:patterns[k][j]) a=(a-sum/cells)/norm;
         }
     }
 };
@@ -52,9 +61,12 @@ inline Detection classify(const cv::Mat& m,const Quad& q,Team team) {
     if(norm<1.05f*peak || peak<24) return best;
     float runner=0;
     for(int k=0;k<6;++k){
-        float dot=0;
-        for(int j=0;j<cells;++j) dot+=vec[j]*bank.patterns[k][j];
-        float score=dot/norm;
+        float score=0;
+        for(auto& ref:bank.patterns[k]){
+            float dot=0;
+            for(int j=0;j<cells;++j) dot+=vec[j]*ref[j];
+            score=std::max(score,dot/norm);
+        }
         if(score>best.score){
             runner=best.score;best.score=score;best.label=Label(k);
         } else runner=std::max(score,runner);

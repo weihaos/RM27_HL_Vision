@@ -12,7 +12,7 @@ const char* name(Label k){
 
 struct Detector::Impl {
     Config cfg;
-    cv::Mat red,blue,signal,bgr;
+    cv::Mat red,blue,signal,light,bgr;
     explicit Impl(Config c):cfg(c){
         if(c.stride<1 || c.stride>4 || c.threshold<1 || c.threshold>254)
             throw std::invalid_argument("bad scan configuration");
@@ -73,19 +73,23 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             cv::Mat patch=src(crop);
             if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR); patch=m.bgr; }
             m.signal.create(patch.size(),CV_8U);
+            m.light.create(patch.size(),CV_8U);
+            int peak=0;
             for(int row=0;row<patch.rows;++row){
-                auto s=patch.ptr(row),o=m.signal.ptr(row);
+                auto s=patch.ptr(row),o=m.signal.ptr(row),l=m.light.ptr(row);
                 for(int j=0;j<patch.cols;++j,s+=3){
                     int diff=int(s[red?2:0])-std::max(s[1],s[red?0:2]);
+                    peak=std::max(peak,diff);
                     o[j]=std::max(0,diff);
+                    l[j]=(o[j]*3+int(s[1])*3)/5;
                 }
             }
             Quad q;
-            if(!initialize(m.signal,cfg.threshold,q)) continue;
+            if(peak<66 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
-            q=refine(m.signal,q);
+            q=refine(m.light,q);
             lap(t.refine);
-            auto d=classify(m.signal,q,color);
+            auto d=classify(m.light,q,color);
             lap(t.classify);
             float ratio=aspect(q);
             if(ratio>=.32f && ratio<1.65f && d.score>=cfg.minScore &&
