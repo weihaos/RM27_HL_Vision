@@ -1,0 +1,17 @@
+%YAML:1.0
+---
+# Hypothetical 1280x720 centered crop of the 1440x1080 demo camera.
+# Crop x=80, y=180, without scaling. NOT a calibration of red-3 or your camera.
+# TongjiSuperPower/sp_vision_25 @ bd9f5e798fa3c6dd3b483ae6627796afb41c608d
+# configs/demo.yaml L66-67 (MIT, see TONGJI_LICENSE.txt).
+# Illustrative offline pose. RMU 2027 Appendix 3 photographic estimate
+# rounded to 1 mm, not a dimension specified or validated by the organizer.
+# See reports/armor_dimensions.md. Keep reference_only for estimated inputs.
+reference_only: 1
+image_width: 1280
+image_height: 720
+camera_matrix: [1818.3669452465165, 0., 671.06226574703498, 0., 1822.494494078506, 350.43671556112133, 0., 0., 1.]
+distort_coeffs: [-0.077944626599568856, 0.15447826031486889, -0.0025714394278524674, 0.00083016311301273629, 0.]
+plate_sizes_m:
+   all: [0.111, 0.098]
+allow_inferred: 0

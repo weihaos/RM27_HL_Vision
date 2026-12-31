@@ -1,4 +1,5 @@
 #include <rm27/pose.hpp>
+#include <opencv2/calib3d.hpp>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -27,6 +28,29 @@ int main(int argc, char** argv) try {
     k(1,2)-=180;
     check(cv::norm(k-crop.camera.K)<1e-9,"principal point offset");
     for (auto& s:crop.plates) check(!s,"no reference dimensions");
+    auto photo=loadPoseConfig((dir/"pose_rm27_photo_720.yml").string());
+    check(photo.reference_only && !photo.allow_inferred, "photo estimate flags");
+    check(photo.camera.image_size==crop.camera.image_size &&
+          cv::norm(photo.camera.K-crop.camera.K)<1e-9 &&
+          photo.camera.distortion==crop.camera.distortion, "photo estimate camera");
+    for (auto& s:photo.plates)
+        check(s && s->width_m==.111 && s->height_m==.098, "photo estimate units");
+    // Synthetic projection validates units and ordering, not the physical dimensions.
+    const std::vector<cv::Point3d> points{{-.0555,-.049,0},{.0555,-.049,0},
+                                          {.0555,.049,0},{-.0555,.049,0}};
+    const cv::Vec3d xyz{.17,-.08,2.7};
+    std::vector<cv::Point2d> pixels;
+    cv::projectPoints(points, cv::Vec3d{.15,.48,.06}, xyz, photo.camera.K,
+                      photo.camera.distortion, pixels);
+    Detection d{};
+    d.label=Label::Three;
+    for (int i=0;i<4;++i) d.quad[i]=pixels[i];
+    auto result=PoseSolver(photo).solve(d, photo.camera.image_size);
+    check(result.best && cv::norm(result.best->position_m-xyz)<1e-4, "photo config projection");
+    auto ray=PoseSolver(crop).solve(d, crop.camera.image_size);
+    check(ray.status==PoseStatus::BearingOnly && !ray.best && ray.ray && result.ray &&
+          ray.ray->yaw_deg==result.ray->yaw_deg && ray.ray->pitch_deg==result.ray->pitch_deg,
+          "size must not change center ray");
     auto demo=loadPoseConfig((dir/"pose_synthetic.yml").string());
     for (auto& s:demo.plates) check(s && s->width_m==.170,"synthetic board");
     const std::string data=R"(%YAML:1.0

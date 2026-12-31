@@ -10,11 +10,12 @@
 |---|---|---|
 |[pose_tongji_demo.yml](../configs/pose_tongji_demo.yml)|1440×1080，fx 1818.367、fy 1822.494、cx 751.062、cy 530.437|仅视线角示例|
 |[pose_tongji_crop720.yml](../configs/pose_tongji_crop720.yml)|假定从上面画面 (80,180) 裁出 1280×720，焦距不变，主点各减 80、180|仅中心裁剪的示例|
+|[pose_rm27_photo_720.yml](../configs/pose_rm27_photo_720.yml)|同济假设裁剪内参及[附录照片估算的 111 × 98 mm](armor_dimensions.md)|仅供 2027 点阵板位姿试算|
 |[pose_synthetic.yml](../configs/pose_synthetic.yml)|独立合成相机，170×150 mm 人造矩形|全链路功能回归|
 
 以上配置的 JSONL 都带有 `reference_only: true`。不要用它们声称得到了自己相机的准确方位或距离。全图缩放、先裁后缩、补边、传感器 ROI、镜头更换都会影响标定的适用性。对已知像素映射，若先裁掉左、上各 x0 和 y0，再用 OpenCV 像素中心约定缩放 sx、sy，焦距分别乘 sx、sy，主点更新为 `(cx-x0+0.5)*sx-0.5` 与 `(cy-y0+0.5)*sy-0.5`。同一镜头的纯裁剪和缩放保留畸变系数。检测器的 ROI 已返回全帧像素，传入完整画面尺寸即可。
 
-[同济 2025 的装甲板模型](https://github.com/TongjiSuperPower/sp_vision_25/blob/bd9f5e798fa3c6dd3b483ae6627796afb41c608d/tasks/auto_aim/solver.cpp#L11-L25)用 135 或 230 mm 的横向距离和 56 mm 灯条长度。2027 年点阵板的四角取自发光边中心线的虚拟交点。[2027 制作规范 V1.1.0 图 3-16，印刷第 64 页](https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/upload/39696/cbceb2b4a6c645dc9c627b0acc0c2e99/RoboMaster%202027%20%E6%9C%BA%E7%94%B2%E5%A4%A7%E5%B8%88%E9%AB%98%E6%A0%A1%E7%B3%BB%E5%88%97%E8%B5%9B%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83%E6%89%8B%E5%86%8CV1.1.0%EF%BC%8820261230%EF%BC%89.pdf#page=65) 标注的 111×96 mm 是有效检测区域尺寸，图中未标出四条发光边的中心线间距。真实解算需分别量左右发光边中心距和上下发光边中心距，单位换为米。同一比例下，尺寸误差会按比例传给单目测距。
+[同济 2025 的装甲板模型](https://github.com/TongjiSuperPower/sp_vision_25/blob/bd9f5e798fa3c6dd3b483ae6627796afb41c608d/tasks/auto_aim/solver.cpp#L11-L25)用 135 或 230 mm 的横向距离和 56 mm 灯条长度。2027 年点阵板的四角取自发光边中心线的虚拟交点。[2027 制作规范 V1.1.0 图 3-16，印刷第 64 页](https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/upload/39696/cbceb2b4a6c645dc9c627b0acc0c2e99/RoboMaster%202027%20%E6%9C%BA%E7%94%B2%E5%A4%A7%E5%B8%88%E9%AB%98%E6%A0%A1%E7%B3%BB%E5%88%97%E8%B5%9B%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83%E6%89%8B%E5%86%8CV1.1.0%EF%BC%8820261230%EF%BC%89.pdf#page=65) 标注的 111×96 mm 是有效检测区域尺寸，图中未标出四条发光边的中心线间距。[官方资料和附录估算](armor_dimensions.md)给出了试算依据和限制。验收时需分别核实左右发光边中心距和上下发光边中心距，单位换为米。同一比例下，尺寸误差会按比例传给单目测距。
 
 ## 接入
 
