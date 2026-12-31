@@ -7,6 +7,7 @@ namespace rm27 {
 struct MultiConfig {
     BodyConfig body;
     std::size_t max_tracks = 16; // includes associations waiting for a short occlusion to end
+    double min_birth_score = .80; // weak single faces must be confirmed before publication
 };
 
 struct MultiObservation {

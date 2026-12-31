@@ -21,7 +21,7 @@ struct Observation {
 struct Match {
     const Observation* obs=nullptr;
     int slot=0;
-    double cost=std::numeric_limits<double>::infinity();
+    double cost=inf;
     double angle_bias=0;
 };
 struct Matches {
@@ -119,9 +119,9 @@ template<int N> struct Ring {
         const auto gain=ph*inv;
         x+=gain*residual;
         x[PHASE]=wrap(x[PHASE]);
-        for (int k=RADIUS;k<N;++k) {
-            const double prior=k==RADIUS ? cfg.initial_radius_m : cfg.second_radius_m;
-            x[k]=std::clamp(x[k],prior*.55,prior*1.50);
+        for (int j=RADIUS;j<N;++j) {
+            const double prior=j==RADIUS ? cfg.initial_radius_m : cfg.second_radius_m;
+            x[j]=std::clamp(x[j],prior*.55,prior*1.50);
         }
         // Joseph form limits loss of covariance symmetry under repeated updates.
         const auto t=Cov::eye()-gain*h;
@@ -136,7 +136,7 @@ template<int N> struct Ring {
     Matches pair(const std::vector<Observation>& obs, const Observation* seed, int origin=0) const {
         const double r=mean_radius();
         Matches m;
-        double cost=std::numeric_limits<double>::infinity();
+        double cost=inf;
         for (const auto& l:obs) {
             for (const auto& right:obs) {
                 if (l.index==right.index || l.pos[0]/l.pos[2]>=right.pos[0]/right.pos[2])
@@ -194,7 +194,7 @@ template<int N> struct Ring {
             center=(center+m.second.obs->pos-offset(a+quarter,radius(origin+1)))*.5;
         x[0]=center[0]; x[1]=center[1]; x[2]=center[2];
         x[3]=x[4]=x[5]=x[RATE]=0.;
-        x[PHASE]=wrap(a-origin*quarter);
+        x[PHASE]=origin ? wrap(a-origin*quarter) : a;
         p=Cov::zeros();
         const double variance[]={sq(.12),sq(.05),sq(.20),1.,sq(.3),1.,sq(.28),sq(6.)};
         for (int j=0;j<RADIUS;++j) p(j,j)=variance[j];
@@ -205,10 +205,10 @@ template<int N> struct Ring {
     // Only position and phase are needed for the innovation gate. Extrapolate
     // these four values without mutating the state, covariance or timestamps.
     double cost(const Observation& o, int j, double age, double dt=0) const {
-        const double a=wrap(x[PHASE]+dt*x[RATE])+j*quarter;
+        const double a=(dt>0 ? wrap(x[PHASE]+dt*x[RATE]) : x[PHASE])+j*quarter;
         const cv::Vec3d v{x[3],x[4],x[5]};
         const auto expected=position()+v*dt+offset(a,radius(j));
-        if (expected[2]<=.01 || std::cos(a+std::atan2(expected[0],expected[2])) < -.18)
+        if (std::cos(a+std::atan2(expected[0],expected[2])) < -.18)
             return inf;
         const double dx=o.pos[0]*expected[2]/o.pos[2]-expected[0];
         const double dy=o.pos[1]*expected[2]/o.pos[2]-expected[1];
@@ -285,6 +285,7 @@ struct BodyTracker::Impl {
     Label label{};
     Ring<9> single;
     std::array<Ring<10>,2> dual;
+    bool pair_seen=false;
     std::vector<Observation> obs;
 
     const Observation* collect(const std::vector<Detection>& ds,
@@ -308,7 +309,7 @@ struct BodyTracker::Impl {
         obs.erase(std::remove_if(obs.begin(),obs.end(),[&](const auto& o) {
             return ds[o.index].team!=team || ds[o.index].label!=label;
         }),obs.end());
-        ++id; hits=0;
+        ++id; hits=0; pair_seen=false;
         return &*std::find_if(obs.begin(),obs.end(),[&](const auto& o){ return o.index==seed; });
     }
 
@@ -331,22 +332,33 @@ struct BodyTracker::Impl {
     }
 
     template<int N>
-    std::optional<BodyObservation> output(double time, const Ring<N>& f, Matches m) {
+    std::optional<BodyObservation> output(double time, const Ring<N>& f, Matches m,
+                                          const Ring<N>* other=nullptr) {
         last=time;
         if (!m) {
             state=f.active ? BodyState::Coasting : BodyState::Lost;
             return std::nullopt;
         }
-        const auto& x=f.x;
+        auto x=f.x;
+        if constexpr (N==10) {
+            // For identical single-plate evidence before the first pair,
+            // marginalize over slot parity. Phase is internal to each filter.
+            if (other) {
+                const double weight=1./(1.+std::exp(.5*(other->evidence_cost-f.evidence_cost)));
+                for (int k=0;k<N;++k) if (k!=PHASE)
+                    x[k]+=weight*(other->x[k]-x[k]);
+            }
+        }
         seen=time;
         if (hits<cfg.confirm_frames) ++hits;
         state=hits>=cfg.confirm_frames ? BodyState::Tracking : BodyState::Tentative;
-        const auto c=f.position();
+        const cv::Vec3d c{x[0],x[1],x[2]};
         Angles angles{std::atan2(c[0],c[2])*180/CV_PI,
                       std::atan2(-c[1],std::hypot(c[0],c[2]))*180/CV_PI};
         BodyObservation result{id,team,label,state,c,{x[3],x[4],x[5]},angles,
-                               cv::norm(c),x[RATE],f.mean_radius()};
-        result.radii_m={f.radius(0),f.radius(1)};
+                               cv::norm(c),x[RATE],x[RADIUS]};
+        result.radii_m={x[RADIUS],x[f.radius_index(1)]};
+        if constexpr (N==10) result.radius_m=.5*(result.radii_m[0]+result.radii_m[1]);
         result.indices[result.count++]=m.first.obs->index;
         if (m.second.obs) result.indices[result.count++]=m.second.obs->index;
         return result;
@@ -384,10 +396,13 @@ struct BodyTracker::Impl {
             const double delta=dual[1].evidence_cost-dual[0].evidence_cost;
             if (std::abs(delta)>18.) dual[delta>0 ? 1 : 0].active=false;
         }
-        const int j=!dual[0].active || (dual[1].active &&
-            (bool(m[1])!=bool(m[0]) ? bool(m[1]) :
-             dual[1].evidence_cost<dual[0].evidence_cost)) ? 1 : 0;
-        return output(time,dual[j],m[j]);
+        if (!dual[0].active) return output(time,dual[1],m[1]);
+        if (!dual[1].active) return output(time,dual[0],m[0]);
+        if (m[0].second.obs || m[1].second.obs) pair_seen=true;
+        const int j=bool(m[1])!=bool(m[0]) ? int(bool(m[1])) :
+                    int(dual[1].evidence_cost<dual[0].evidence_cost);
+        const bool combine=!pair_seen && m[0].first.obs==m[1].first.obs;
+        return output(time,dual[j],m[j],combine ? &dual[1-j] : nullptr);
     }
 };
 

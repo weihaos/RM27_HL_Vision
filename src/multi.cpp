@@ -90,6 +90,8 @@ struct MultiBodyTracker::Impl {
 
     explicit Impl(MultiConfig config) : cfg(config) {
         if (!cfg.max_tracks) throw std::invalid_argument("max_tracks must be positive");
+        if (!(cfg.min_birth_score>=0 && cfg.min_birth_score<=1))
+            throw std::invalid_argument("invalid minimum birth score");
         BodyTracker validate(cfg.body);
     }
 
@@ -132,6 +134,12 @@ struct MultiBodyTracker::Impl {
             for (std::size_t j=0;j<valid.size();++j) {
                 auto k=valid[j];
                 if (ds[k].team!=t.last.team || ds[k].label!=t.last.label) continue;
+                // A missing far vehicle must not take the nearer vehicle's
+                // adjacent panel just because its phase gate has widened.
+                const auto age=time-t.seen;
+                const auto z=t.last.center_m[2]+age*t.last.velocity_m_s[2];
+                const auto r=std::max(t.last.radii_m[0],t.last.radii_m[1]);
+                if (std::abs(poses[k].best->position_m[2]-z)>r+.085*z+age) continue;
                 double e=t.filter.association_cost(k,time,ds,poses);
                 if (std::isfinite(e) && e<missing) costs[i][j]=e;
             }
@@ -178,6 +186,9 @@ struct MultiBodyTracker::Impl {
             for (std::size_t i=0;i<b.count;++i) consumed[b.indices[i]]=true;
             t.seen=time;
             t.last=b;
+            // Keep weak single-face starts internal until corroborated.
+            if (b.state==BodyState::Tentative && b.count==1 &&
+                ds[b.indices[0]].score<cfg.min_birth_score) return;
             out.tracks.push_back(b);
         };
         std::vector<std::size_t> group;
