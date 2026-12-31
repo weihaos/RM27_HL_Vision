@@ -7,14 +7,14 @@ from corners import samples
 
 def pack(split,refs):
     manifest=json.loads(Path('configs/official_sources.json').read_text())
-    names={d['name'] for d in manifest if d['split']==('dev' if split=='wide' else split)}
+    names={d['name'] for d in manifest if d['split']==('dev' if split in ('wide','more') else split)}
     gt=[]
     if refs:
         for k,i,color,label,q in samples(split):
             gt.append([k,dict(frame=i,objects=[dict(team=color,label=label,quad=q.tolist())],
                            ignore=[[0,0,1280,720]])])
     else:
-        folders={'dev':['dev','dev_extra'],'wide':['dev_wide'],'val':['val']}[split]
+        folders={'dev':['dev','dev_extra'],'wide':['dev_wide'],'more':['dev_more'],'val':['val']}[split]
         for folder in folders:
             for f in sorted(Path('labels',folder).glob('*.json')):
                 if f.stem not in names:raise ValueError('split mismatch')
@@ -44,7 +44,7 @@ def pack(split,refs):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('root',type=Path)
-    p.add_argument('--split',choices=['val','dev','wide'],default='dev')
+    p.add_argument('--split',choices=['val','dev','wide','more'],default='dev')
     p.add_argument('--refs',action='store_true')
     p.add_argument('--bayer',action='store_true')
     p.add_argument('--exe',default='build/rm27_video')

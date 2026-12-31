@@ -1,0 +1,1003 @@
+[
+  {
+    "id": 4,
+    "split": "test",
+    "name": "04_5m_R1",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/红方/1号/1.mp4",
+    "offset": 566,
+    "compressed_bytes": 351923040,
+    "bytes": 363371129,
+    "crc32": "1b14ecb1",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "21900000/364967",
+      "nb_frames": 2920,
+      "sha256": "1c6b7852716b3c3e25e82db8aea57d3bc155cf1f18e53b40e6ed8713de9538c1"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 2920,
+      "sha256": "87b0361f7d7134fed25cd8f2f82c4fe94359aabcd68f90a1d6bec17d3c3aaa03"
+    },
+    "hevc_decoder": "nvdec"
+  },
+  {
+    "id": 6,
+    "split": "dev",
+    "name": "06_5m_R3",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/红方/3号/1.mp4",
+    "offset": 351923951,
+    "compressed_bytes": 357068804,
+    "bytes": 368690981,
+    "crc32": "48d49947",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "17772000/296173",
+      "nb_frames": 2962,
+      "sha256": "827180d4dcd1d6241719ecf31f7124c707c989adffbe5c75acac7b495747fa2c"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 2962,
+      "sha256": "e67ce3dbf75677501ed9e38e96a5046081f7257f7bd6f5d32093e61f9176458b"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 8,
+    "split": "dev",
+    "name": "08_5m_R4",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/红方/4号/1.mp4",
+    "offset": 708993100,
+    "compressed_bytes": 371907392,
+    "bytes": 383989353,
+    "crc32": "b814785f",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "15430000/257143",
+      "nb_frames": 3086,
+      "sha256": "9cb3f53c53b8a5e487db15c6be5dd13a10414b1424512671a0b0d9222dafec12"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 3086,
+      "sha256": "898b42af8682821b214a3301a33578c6510ead7e3bcb41c894aa6897a6c7005c"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 10,
+    "split": "val",
+    "name": "10_5m_R7",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/红方/7号/1.mp4",
+    "offset": 1080900837,
+    "compressed_bytes": 201561843,
+    "bytes": 201515383,
+    "crc32": "63cf5974",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1055500/17591",
+      "nb_frames": 2111,
+      "sha256": "258a6fb095227159f358381386327979adcccbd255381c1372d3c26a7a2de8a1"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 2111,
+      "sha256": "ab86183e5733245627caac8922faa411c91182472b1caba4c50bb014dbf73cfd"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 11,
+    "split": "dev",
+    "name": "11_5m_R7",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/红方/7号/2.mp4",
+    "offset": 1282462863,
+    "compressed_bytes": 106846105,
+    "bytes": 106821714,
+    "crc32": "2746f498",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1117000/18617",
+      "nb_frames": 1117,
+      "sha256": "c5e976526b893d4c28dc63282e392a93250a14536362c5ec1067c543a117c6ff"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 1117,
+      "sha256": "49e6be9456c4f7935f5d3368d9f8f98e41c127f165ef4ea034a77ea97975a254"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 14,
+    "split": "val",
+    "name": "14_5m_B1",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/蓝方/1号/1.mp4",
+    "offset": 1389309470,
+    "compressed_bytes": 317456338,
+    "bytes": 327724241,
+    "crc32": "e8d93546",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "3949500/65819",
+      "nb_frames": 2633,
+      "sha256": "e559df4dabe24634b31fe4e9da2d742e9a6bbeee9ec97dbce5ecdd2459092383"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 2633,
+      "sha256": "6f9bfb2812a2694700a192366df49cb56f012c1fee2cf07275b9684e20d79b9e"
+    },
+    "hevc_decoder": "vaapi"
+  },
+  {
+    "id": 16,
+    "split": "dev",
+    "name": "16_5m_B3",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/蓝方/3号/1.mp4",
+    "offset": 1706766153,
+    "compressed_bytes": 364459605,
+    "bytes": 376231581,
+    "crc32": "fd97926b",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "11332500/188857",
+      "nb_frames": 3022,
+      "sha256": "e67d898f39e991f50fa848c77e8e0664fed4525256f9c0b04f248ea18f9f68a9"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 3022,
+      "sha256": "4ff0ac3f42256be54f5d6e4072ed055b893a9d0fc2567d4ebb7c606f1441848a"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 18,
+    "split": "test",
+    "name": "18_5m_B4",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/蓝方/4号/1.mp4",
+    "offset": 2071226103,
+    "compressed_bytes": 321262890,
+    "bytes": 331683869,
+    "crc32": "0ea96d95",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "3997500/66619",
+      "nb_frames": 2665,
+      "sha256": "ad0c60c9bc1e5cff2f7333aed1105b912e1469e3063c32a46e5b1ccc806e9cfd"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 2665,
+      "sha256": "e7a0be472e22c2bd1565f7924542140addbcfc6123499a184a311f47a6dacb86"
+    },
+    "hevc_decoder": "nvdec"
+  },
+  {
+    "id": 20,
+    "split": "dev",
+    "name": "20_5m_B7",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/蓝方/7号/1.mp4",
+    "offset": 2392489338,
+    "compressed_bytes": 180362676,
+    "bytes": 180321134,
+    "crc32": "420d19e7",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "473000/7883",
+      "nb_frames": 1892,
+      "sha256": "48f91ff9e4c06d84dc7a906b2823b32c5d7bf6eede8f87cd46bf43c3c2f5587e"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 1892,
+      "sha256": "01ae66d7e524ad64c3c2959db3f99ffb2fec74aff6860a4cc770576f6a3d414f"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 21,
+    "split": "dev",
+    "name": "21_5m_B7",
+    "member": "新装甲板视频素材-无声音/焦距15mm、距离≈5m、相机高度≈60cm平视/蓝方/7号/2.mp4",
+    "offset": 2572852197,
+    "compressed_bytes": 71706823,
+    "bytes": 71690496,
+    "crc32": "09570a45",
+    "prior_access": "full",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "46625/777",
+      "nb_frames": 746,
+      "sha256": "e3c28cdc806f04d7911892ff5af9b1c880f3faa6d4b1ffba3bd06a14c4c68a9b"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "nb_frames": 746,
+      "sha256": "fe536d2d7836aa4e95246816ff480b828d50538772c7f04694344c58f32e9381"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 25,
+    "split": "dev",
+    "name": "25_2m_R1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/红方/1号/1.mp4",
+    "offset": 2644559672,
+    "compressed_bytes": 348720358,
+    "bytes": 361991685,
+    "crc32": "bfffa3d3",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "298980000/2489417",
+      "nb_frames": 3322,
+      "sha256": "1f3065138bd08436d2460bb02693daf3b0dff40884aa64d96e156768d337bb06"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 27,
+    "split": "val",
+    "name": "27_2m_R3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/红方/3号/1.mp4",
+    "offset": 2993280375,
+    "compressed_bytes": 377117052,
+    "bytes": 391416979,
+    "crc32": "7385c519",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "80820000/672937",
+      "nb_frames": 3592,
+      "sha256": "6b109c9953d843709abca34b8439e3c2569a76aa3932e84a18975be6303b0949"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "431040/3589",
+      "nb_frames": 3592,
+      "sha256": "b9126e263bc538abc144e9d55f8adf793e1eeb89169d247379bc32c17e2f1167"
+    },
+    "hevc_decoder": "nvdec"
+  },
+  {
+    "id": 29,
+    "split": "dev",
+    "name": "29_2m_R4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/红方/4号/1.mp4",
+    "offset": 3370397772,
+    "compressed_bytes": 391904575,
+    "bytes": 406804985,
+    "crc32": "d78a91e3",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "2797500/23293",
+      "nb_frames": 3730,
+      "sha256": "56fb474c716444023a9797177abf6cae75200e21f9df358f360cbc1b90b97640"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "447600/3727",
+      "nb_frames": 3730,
+      "sha256": "6baa42a229865a2086ffa0c517f07e4f05b3bf74b7f808e47ca09f1083f6e2ff"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 31,
+    "split": "dev",
+    "name": "31_2m_R7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/红方/7号/1.mp4",
+    "offset": 3762302692,
+    "compressed_bytes": 254011779,
+    "bytes": 253956331,
+    "crc32": "315e21ba",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1534000/12783",
+      "nb_frames": 3068,
+      "sha256": "1d039038c2f865926c2a7964b49ec1d867c9abbe1a3c6d8688e6f087b4757513"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "120/1",
+      "nb_frames": 3068,
+      "sha256": "685edd3d0e2b7c69cb2457a7e6242334bd48152679ee0cbb8755738c250b3edb"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 34,
+    "split": "val",
+    "name": "34_2m_B1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/蓝方/1号/1.mp4",
+    "offset": 4016314973,
+    "compressed_bytes": 349137495,
+    "bytes": 362447519,
+    "crc32": "2a8b10f5",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "144000/1199",
+      "nb_frames": 3328,
+      "sha256": "b2ee1c024c10b27829d8290686f1df47df90f87d0f0ffe35c53064501c09a3d7"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "79872/665",
+      "nb_frames": 3328,
+      "sha256": "eacb2f230f69b77d1459abf3c56d60643fdb78dfd12911a50fbadb3737cf4edc"
+    },
+    "hevc_decoder": "nvdec"
+  },
+  {
+    "id": 36,
+    "split": "test",
+    "name": "36_2m_B3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/蓝方/3号/1.mp4",
+    "offset": 4365452813,
+    "compressed_bytes": 255290959,
+    "bytes": 267661420,
+    "crc32": "f2a85d02",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "45750000/380933",
+      "nb_frames": 3050,
+      "sha256": "f07279b773a00989e7a8f56d71bba5448b9127a7be43b0e3ec6e6f5150871166"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "366000/3047",
+      "nb_frames": 3050,
+      "sha256": "9a827cde6d30541cbb3664725f48def999e998f047350002bf6fd64946e2c08f"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 38,
+    "split": "dev",
+    "name": "38_2m_B4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/蓝方/4号/1.mp4",
+    "offset": 4620744117,
+    "compressed_bytes": 261840296,
+    "bytes": 274499644,
+    "crc32": "b9217f4a",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "70380000/586009",
+      "nb_frames": 3128,
+      "sha256": "2ba9ac4417ce408921078da12933cc0b3fdf002b1b1fb100f4291c505725435a"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "75072/625",
+      "nb_frames": 3128,
+      "sha256": "4df41cf2e4f411c0fd013dce621dc4771ad9d2df90526b95d330df134caed5a2"
+    },
+    "hevc_decoder": "vaapi"
+  },
+  {
+    "id": 40,
+    "split": "test",
+    "name": "40_2m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈2m、相机高度≈90cm俯拍/蓝方/7号/1.mp4",
+    "offset": 4882584758,
+    "compressed_bytes": 259870482,
+    "bytes": 272472560,
+    "crc32": "5c029aab",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "139770000/1163777",
+      "nb_frames": 3106,
+      "sha256": "79511d83db73d7513b455e2530e363c0f2087ef900f6c8fe7f79d65312f36fd6"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "372720/3103",
+      "nb_frames": 3106,
+      "sha256": "c574c8dc6f0b093366756619338a49be4a2784a63bade53adfde6b0b6bbec4ad"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 44,
+    "split": "dev",
+    "name": "44_3m_R1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/1号/1.mp4",
+    "offset": 5142455892,
+    "compressed_bytes": 275220527,
+    "bytes": 285673503,
+    "crc32": "8de44303",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "118080000/983177",
+      "nb_frames": 2624,
+      "sha256": "33e15e43a1896a6be9c7a5f9d52db1bb3de339ada3d4b463152439580c333cf5"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 45,
+    "split": "dev",
+    "name": "45_3m_R1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/1号/2.mp4",
+    "offset": 5417676602,
+    "compressed_bytes": 237410536,
+    "bytes": 237352466,
+    "crc32": "77cdaea4",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1996000/33267",
+      "nb_frames": 1996,
+      "sha256": "e86c8f8fb2e86b1555d1fa116d09d7aaaf9274565e167cba765583a7496ed8a0"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 46,
+    "split": "dev",
+    "name": "46_3m_R1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/1号/3.mp4",
+    "offset": 5655087321,
+    "compressed_bytes": 219244282,
+    "bytes": 224817108,
+    "crc32": "580c4791",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "65205000/1085401",
+      "nb_frames": 1449,
+      "sha256": "aac90c95e32217db86d3be659cac905997f1afdec551c40be2140616fe5de62f"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "86940/1447",
+      "nb_frames": 1449,
+      "sha256": "b5920daf9a04d6ce215e35dc4175ac29316515c2b572ca9126a5c58f8540d639"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 48,
+    "split": "val",
+    "name": "48_3m_R3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/3号/1.mp4",
+    "offset": 5874331948,
+    "compressed_bytes": 213534926,
+    "bytes": 220508333,
+    "crc32": "ba42070a",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "39870000/663679",
+      "nb_frames": 1772,
+      "sha256": "c9274131900801120ca8631274a3326de77981aca3ab3388e2c8629c97674742"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "3544/59",
+      "nb_frames": 1772,
+      "sha256": "d48e554fd20b7d9c7b1178f11889d038ad6bb3dd940427fe596b2013a28a5c5d"
+    },
+    "hevc_decoder": "vaapi"
+  },
+  {
+    "id": 49,
+    "split": "test",
+    "name": "49_3m_R3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/3号/2.mp4",
+    "offset": 6087867057,
+    "compressed_bytes": 184805428,
+    "bytes": 190840649,
+    "crc32": "4effcb5f",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "17246250/287083",
+      "nb_frames": 1533,
+      "sha256": "477cf673e306856b8543652e0492236527603f1cf08d4a4d445093c8a285855c"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "91980/1531",
+      "nb_frames": 1533,
+      "sha256": "8fae2cd0b44e7b446ae12535a831c7590f01ba294622fbba9056371b8c4cea3a"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 51,
+    "split": "test",
+    "name": "51_3m_R4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/4号/1.mp4",
+    "offset": 6272672830,
+    "compressed_bytes": 168352194,
+    "bytes": 173831669,
+    "crc32": "47af4eff",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "31365000/522103",
+      "nb_frames": 1394,
+      "sha256": "d217779a5532428247dc57ac7007c6707b5495f12f0a2f425d42469c3ac6bec4"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "3485/58",
+      "nb_frames": 1394,
+      "sha256": "f70c4f08ec0501f007002daa9bae1f6e44506500b065a12273d7983bedcdba22"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 52,
+    "split": "val",
+    "name": "52_3m_R4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/4号/2.mp4",
+    "offset": 6441025207,
+    "compressed_bytes": 183815137,
+    "bytes": 189821849,
+    "crc32": "4da4020c",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "22845000/380279",
+      "nb_frames": 1523,
+      "sha256": "573132f92c8ba9022e5d0a6edd4ce44246f9a20e7ff32edd7aca18d2631b68b7"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "30460/507",
+      "nb_frames": 1523,
+      "sha256": "f4a45170707131e8b93740c836b1d021dd7fcd309ea0116e8130dd4a8bb5adf4"
+    },
+    "hevc_decoder": "vaapi"
+  },
+  {
+    "id": 54,
+    "split": "dev",
+    "name": "54_3m_R7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/7号/1.mp4",
+    "offset": 6624840689,
+    "compressed_bytes": 200403559,
+    "bytes": 200360003,
+    "crc32": "bce1544e",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "808000/6733",
+      "nb_frames": 2424,
+      "sha256": "2c6d23fcb75cf8ac81148b08f4c35d87f09c0ef71647f80dab5958581b7f126f"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 55,
+    "split": "test",
+    "name": "55_3m_R7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/7号/2.mp4",
+    "offset": 6825244431,
+    "compressed_bytes": 148304775,
+    "bytes": 148277674,
+    "crc32": "8bcecc9d",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "561750/4681",
+      "nb_frames": 2247,
+      "sha256": "0bc5d9ace662f0338b4ebb31ebc896f4ee3836f403694310b05d111660636309"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "120/1",
+      "nb_frames": 2247,
+      "sha256": "9f1c31ee1015cb9a68033bde9fa4cf6bcf15f49008174a9e4ea83751df2bf14b"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 56,
+    "split": "dev",
+    "name": "56_3m_R7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/7号/3.mp4",
+    "offset": 6973549389,
+    "compressed_bytes": 193470444,
+    "bytes": 193428911,
+    "crc32": "59efcf43",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1168000/9733",
+      "nb_frames": 2336,
+      "sha256": "901d7c5fdfb6c90a28989ac157e1a9742256362c462fc3a04203c45cbc1d411e"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "120/1",
+      "nb_frames": 2336,
+      "sha256": "25a271611aa575927de05474b8037f4112951de08bb7d651a93e3ef64b22173e"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 59,
+    "split": "test",
+    "name": "59_3m_B1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/1号/1.mp4",
+    "offset": 7167020335,
+    "compressed_bytes": 185751405,
+    "bytes": 185714456,
+    "crc32": "352feb97",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "2563000/21359",
+      "nb_frames": 2563,
+      "sha256": "e69f5cbd8c09712e10cfc3159d2c5912b09806db53f83d90ebad360fbc8a3d7f"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "120/1",
+      "nb_frames": 2563,
+      "sha256": "7f483880b3f6b47455ab0bac663c64a9bee015de34b882c657b750caded894df"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 60,
+    "split": "dev",
+    "name": "60_3m_B1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/1号/2.mp4",
+    "offset": 7352771923,
+    "compressed_bytes": 304350428,
+    "bytes": 315775827,
+    "crc32": "cbd81409",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "130320000/1085087",
+      "nb_frames": 2896,
+      "sha256": "fbd03641ec6ee131026fb64a3758e4cc236760e2ccf272cb8879540fcfb3a3ca"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "173760/1447",
+      "nb_frames": 2896,
+      "sha256": "381cfc971b7e3bb2e70202d804c04bff37971fb7e2b9e1f1ee37238aa3b7ee14"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 62,
+    "split": "dev",
+    "name": "62_3m_B3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/3号/1.mp4",
+    "offset": 7657122696,
+    "compressed_bytes": 359777409,
+    "bytes": 373443691,
+    "crc32": "964a80cc",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "154260000/1284287",
+      "nb_frames": 3428,
+      "sha256": "f71e3af4cbf128436af60f4636ec8b8eac5c74153aa0a6145b0c8cfc01582286"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 63,
+    "split": "dev",
+    "name": "63_3m_B3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/3号/2.mp4",
+    "offset": 8016900288,
+    "compressed_bytes": 282604768,
+    "bytes": 293305667,
+    "crc32": "6ee195c0",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "60570000/504259",
+      "nb_frames": 2692,
+      "sha256": "46cfd0698e353b4a156f46c2e3082c9135cf54625538084e070cf826ff99d92c"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "323040/2689",
+      "nb_frames": 2692,
+      "sha256": "83bac4236b6641eb725574b43a8d4e8fe4192bc85de87af8980d5c17b62ed3c7"
+    },
+    "hevc_decoder": "cpu"
+  },
+  {
+    "id": 65,
+    "split": "dev",
+    "name": "65_3m_B4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/4号/1.mp4",
+    "offset": 8299505401,
+    "compressed_bytes": 361507645,
+    "bytes": 375092191,
+    "crc32": "04f97359",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "4428000/36869",
+      "nb_frames": 3444,
+      "sha256": "7a9ca2f68c351d2e5b8ba43ebd488844fa99c0ea8e9f0e1f3608a5614d399055"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 66,
+    "split": "val",
+    "name": "66_3m_B4",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/4号/2.mp4",
+    "offset": 8661013229,
+    "compressed_bytes": 285936413,
+    "bytes": 296770509,
+    "crc32": "dbf6ee79",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "245340000/2042783",
+      "nb_frames": 2726,
+      "sha256": "c292c63b8bea1a4f11001233182ec06a95daa3639dbb8d90ab5941ce4c9106f0"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "27260/227",
+      "nb_frames": 2726,
+      "sha256": "43bcca2a3de100cb6c55ce54647e2cca1847db0d0be56f9a3da3543628a507c7"
+    },
+    "hevc_decoder": "vaapi"
+  },
+  {
+    "id": 68,
+    "split": "dev",
+    "name": "68_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/1.mp4",
+    "offset": 8946949987,
+    "compressed_bytes": 248482331,
+    "bytes": 248428053,
+    "crc32": "b43d86d4",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "3005000/25041",
+      "nb_frames": 3005,
+      "sha256": "1852b2a4505e2fd1f964a6b396db8728e28e14cd3f523daa535dffd7068c62fa"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 69,
+    "split": "dev",
+    "name": "69_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/2.mp4",
+    "offset": 9195432501,
+    "compressed_bytes": 147692840,
+    "bytes": 147664114,
+    "crc32": "a25d0e1a",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "537500/4479",
+      "nb_frames": 2150,
+      "sha256": "1c1b13c4a0498c9e8620b4a851276edffc3e0c9312cac6be2f537ac5602679ca"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 70,
+    "split": "dev",
+    "name": "70_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/3.mp4",
+    "offset": 9343125524,
+    "compressed_bytes": 135754815,
+    "bytes": 135727509,
+    "crc32": "8a76bd00",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "922000/7683",
+      "nb_frames": 1844,
+      "sha256": "d82687cdc25e0816313bbab2675869f3b7a03fe8c7727df6952b4a97510b559e"
+    },
+    "copy": null,
+    "hevc_decoder": null
+  },
+  {
+    "id": 71,
+    "split": "val",
+    "name": "71_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/4.mp4",
+    "offset": 9478880522,
+    "compressed_bytes": 93027277,
+    "bytes": 93008796,
+    "crc32": "8d1e2c14",
+    "prior_access": "first24",
+    "source": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "225500/1879",
+      "nb_frames": 1353,
+      "sha256": "fe584dfd9138b8cf7d1677aea132c6ef2bdb1e869b076497990ae41e8cbd8e6b"
+    },
+    "copy": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "120/1",
+      "nb_frames": 1353,
+      "sha256": "0ef2a6d7e6a9c373f67fe0fe70fa866b290ad608039d1739ffa986a42c5cc3fe"
+    },
+    "hevc_decoder": "cpu"
+  }
+]

@@ -85,10 +85,20 @@ def write_json(path, value):
     temp.replace(path)
 
 
-def convert(raw, video, nvdec=False):
+def verify_raw(path, item):
+    crc = 0
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024**2), b''):
+            crc = zlib.crc32(chunk, crc)
+    if path.stat().st_size != item['bytes'] or f'{crc:08x}' != item['crc32']:
+        raise ValueError(f'Raw file differs from official ZIP entry {path}')
+
+
+def convert(raw, video, decoder_name):
     stage = video.with_suffix('.partial.mp4')
-    decoder = ['-hwaccel', 'cuda'] if nvdec else ['-threads', '6']
-    scale = ('format=yuv420p,' if nvdec else '') + 'scale=1280:720:flags=area'
+    decoder = {'cpu': ['-threads', '6'], 'nvdec': ['-hwaccel', 'cuda'],
+               'vaapi': ['-hwaccel', 'vaapi', '-hwaccel_device', '/dev/dri/renderD128']}[decoder_name]
+    scale = ('format=yuv420p,' if decoder_name != 'cpu' else '') + 'scale=1280:720:flags=area'
     # Keep all source frames and their original order. Do not force constant frame rate.
     subprocess.run([
         'ffmpeg', '-y', '-loglevel', 'error', *decoder, '-i', str(raw),
@@ -111,9 +121,12 @@ def main():
     sel.add_argument('--ids', type=int, nargs='+', help='ZIP member indices, e.g. 21 11')
     sel.add_argument('--split', choices=['dev', 'val', 'test', 'all'])
     p.add_argument('--out', type=Path, default=BASE / 'data/official')
-    p.add_argument('--check', action='store_true', help='Verify the existing H.264 files without downloading')
+    p.add_argument('--check', action='store_true', help='Verify local H.264 copies or 4K-only originals without downloading')
     p.add_argument('--keep-raw', action='store_true')
-    p.add_argument('--nvdec', action='store_true', help='optional hardware decode of source HEVC during conversion only')
+    p.add_argument('--raw-dir', type=Path, help='directory with existing originals; default OUT/raw')
+    backend = p.add_mutually_exclusive_group()
+    backend.add_argument('--nvdec', action='store_const', const='nvdec', dest='decoder', default='cpu')
+    backend.add_argument('--vaapi', action='store_const', const='vaapi', dest='decoder')
     args = p.parse_args()
     catalog = json.loads(INDEX.read_text())
     if args.ids:
@@ -127,30 +140,47 @@ def main():
     args.out.mkdir(exist_ok=True, parents=True)
     work = args.out / '.download'
     work.mkdir(exist_ok=True)
+    originals = args.raw_dir or args.out / 'raw'
     for item in catalog:
         if item['id'] not in ids:
             continue
         video = args.out / (item['name'] + '.mp4')
         metadata = video.with_suffix('.json')
-        raw = work / video.name
+        raw = originals / video.name
+        local = raw.is_file()
         if metadata.exists() and video.exists():
             saved = json.loads(metadata.read_text())
             if saved['copy']['sha256'] != sha(video) or any(saved[k] != v for k, v in item.items()):
                 raise ValueError(f'Checksum or membership mismatch {video}')
             print(f'Verified {video}')
             continue
+        if args.check and local and not video.exists() and not metadata.exists():
+            verify_raw(raw, item)
+            print(f'Verified source only {raw}')
+            continue
         if args.check:
             raise FileNotFoundError(f'No complete record for {video}')
         # Never overwrite existing footage lacking a matching provenance record.
         if video.exists() or metadata.exists():
             raise FileExistsError(f'Incomplete pair, please inspect {video} and {metadata}')
-        fetch(item, raw)
-        convert(raw, video, args.nvdec)
+        if local:
+            verify_raw(raw, item)
+        else:
+            raw = work / video.name
+            if raw.exists():
+                verify_raw(raw, item)
+            else:
+                fetch(item, raw)
+        convert(raw, video, args.decoder)
         row = record(item, raw, video)
-        row['hevc_decoder'] = 'nvdec' if args.nvdec else 'cpu'
+        row['hevc_decoder'] = args.decoder
         write_json(metadata, row)
-        if not args.keep_raw:
-            raw.unlink()
+        if not local:
+            if args.keep_raw:
+                originals.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(raw), originals / raw.name)
+            else:
+                raw.unlink()
         print(f'Prepared {video}: {row["copy"]["nb_frames"]} frames', flush=True)
 
 

@@ -1,0 +1,10 @@
+[
+{"frame": 169, "objects": [{"box": [557, 474, 570, 496], "team": "red", "label": "7"}, {"box": [617, 477, 639, 497], "team": "red", "label": "7"}], "ignore": []},
+{"frame": 422, "objects": [{"box": [560, 474, 575, 495], "team": "red", "label": "7"}, {"box": [623, 475, 645, 496], "team": "red", "label": "7"}], "ignore": []},
+{"frame": 676, "objects": [{"box": [565, 473, 584, 494], "team": "red", "label": "7"}, {"box": [635, 471, 650, 491], "team": "red", "label": "7"}], "ignore": []},
+{"frame": 929, "objects": [{"box": [572, 472, 593, 493], "team": "red", "label": "7"}, {"box": [644, 471, 657, 491], "team": "red", "label": "7"}], "ignore": []},
+{"frame": 1182, "objects": [{"box": [552, 471, 565, 491], "team": "red", "label": "7"}, {"box": [615, 470, 635, 491], "team": "red", "label": "7"}], "ignore": []},
+{"frame": 1435, "objects": [{"box": [578, 471, 599, 491], "team": "red", "label": "7"}], "ignore": [[639, 464, 656, 490]]},
+{"frame": 1689, "objects": [{"box": [292, 482, 317, 503], "team": "red", "label": "7"}], "ignore": [[364, 472, 383, 501]]},
+{"frame": 1942, "objects": [{"box": [868, 472, 892, 493], "team": "red", "label": "7"}], "ignore": [[808, 465, 825, 493]]}
+]
