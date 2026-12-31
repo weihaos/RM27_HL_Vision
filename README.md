@@ -6,23 +6,38 @@
 
 - [最终报告](reports/final.md) · [逐项耗时](reports/release-timing.md) · [独立验收](reports/independent.md) · [补测](reports/supplement.md)
 - [每轮实验](experiments/README.md) · [结构迭代](experiments/iterations.md) · [完整复现](reports/reproduce.md) · [数据与标注](reports/data.md) · [纯库测试](reports/ops_final.md)
-- 本机 [旋转红 3](results/release/media/red-3.mp4) · [5 米蓝 7](results/release/media/21_5m_B7.mp4) · [补测异常](results/release/failures/supplement.png) · [初版侧板漏检](results/final/failures/bgr_misses.png) · [旧灯条误检](results/final/failures/legacy_outputs.png)
+
+实拍视频及其衍生图像留在本地。下方示例可生成带标注的合成视频，单独验证编译、检测和评估流程。
 
 ## 编译与运行
 
 需要 CMake 3.16+、C++17 和 OpenCV 4。纯库只链接 core、imgproc。视频与基准工具另需 videoio、imgcodecs。评估脚本使用 Python 3、NumPy、cv2，数据准备还需要 FFmpeg 和 ffprobe。算法运行时无需 Python、配置文件或模型。
 
 ```bash
+git clone https://github.com/weihaos/RM27_HL_Vision.git
+cd RM27_HL_Vision
 cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DRM27_NATIVE=ON -DRM27_LTO=ON
 cmake --build build-release -j4
 ctest --test-dir build-release --output-on-failure
+```
+
+下面的合成演示需要 Python 3、NumPy 和支持 FFV1 的 OpenCV。合成图像和检测器使用相同码表，结果仅用于功能测试。实拍数据的测量条件见[验收报告](reports/final.md)。
+
+```bash
 mkdir -p results/demo
-build-release/rm27_video data/red-3.mp4 results/demo/frames.jsonl --overlay results/demo/red.mp4
-build-release/rm27_bench data/red-3.mp4 --all --csv results/demo/matrix.csv
+python3 tools/synthetic_stress.py
+build-release/rm27_video data/stress/stress.avi results/demo/frames.jsonl --overlay results/demo/overlay.mp4
+python3 tools/synthetic_stress.py --pred results/demo/frames.jsonl --report results/demo/metrics.json
+```
+
+使用自己的 1280×720 视频测速时，请将以下路径替换为实际文件。
+
+```bash
+build-release/rm27_bench /path/to/video.mp4 --all --csv results/demo/matrix.csv
 python3 benchmarks/analyze.py results/demo/matrix.csv
 ```
 
-以上视频位于本机数据目录。新克隆可替换为自己的 1280×720 视频，或按[复现指南](reports/reproduce.md)准备数据。视频工具逐帧输出 JSONL，参数有 `--team red|blue|both`、`--threads 2` 和 `--bayer`。最后一个选项从解码后的 BGR 采样生成模拟 RGGB，仅覆盖软件路径。基准默认每轮先预热 300 次，再计时 10000 次，共三轮。完整运行见 [benchmarks](benchmarks/README.md)。
+视频工具逐帧输出 JSONL，参数有 `--team red|blue|both`、`--threads 2` 和 `--bayer`。最后一个选项从解码后的 BGR 采样生成模拟 RGGB，仅覆盖软件路径。基准默认每轮先预热 300 次，再计时 10000 次，共三轮。完整运行见 [benchmarks](benchmarks/README.md)。
 
 ## 独立部署
 
