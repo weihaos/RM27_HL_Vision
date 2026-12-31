@@ -99,6 +99,42 @@ def panel(im, body, inset):
         GOLD if omega is not None else DIM, 'value', 'right', 166)
 
 
+def fleet_overlay(view, frame, factors):
+    """Use original detector indices. Label measured centers only."""
+    h, w = view.shape[:2]
+    im = Image.fromarray(view)
+    draw = ImageDraw.Draw(im)
+    main = frame['body']['track_id']
+    placed = []
+    for b in sorted(frame['tracks'], key=lambda b: b['track_id'] != main):
+        primary = b['track_id'] == main
+        ink = GOLD if primary else '#7abaff'
+        quads = [(np.asarray(frame['detections'][i]['quad'])+.5)*factors-.5 for i in b['indices']]
+        for q in quads:
+            points = [tuple(p) for p in q.tolist()]
+            draw.line(points+[points[0]], fill=ink, width=2)
+        x, y = np.rint((np.array(b['center_px'])+.5)*factors-.5).astype(int).tolist()
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        mid = min(max(x,65),w-66)
+        top = min(y, round(min(q[:,1].min() for q in quads)))
+        bottom = max(y, round(max(q[:,1].max() for q in quads)))
+        candidates = [top-48, bottom+48, top-97, bottom+97]
+        if not primary:
+            candidates[0], candidates[1] = candidates[1], candidates[0]
+        ty = next((r for r in candidates if 20 <= r < h-20 and
+                   all(abs(a-mid)>130 or abs(r-b)>42 for a,b in placed)), min(max(y,20),h-21))
+        placed.append((mid,ty))
+        draw.line([(x,y), (mid,ty)], fill=BG, width=5)
+        draw.line([(x,y), (mid,ty)], fill=ink, width=2)
+        draw.ellipse((x-8,y-8,x+8,y+8),fill=BG,outline=ink,width=2)
+        draw.ellipse((x-3,y-3,x+3,y+3),fill=ink)
+        draw.rounded_rectangle((mid-61,ty-18,mid+61,ty+18),radius=6,fill=BG,outline=ink)
+        put(im, mid, ty, ('主车  ' if primary else '')+f"ID {b['track_id']}", 19,
+            ink, 'title', 'center', width=113)
+    return im
+
+
 class BodyCanvas(Canvas):
     def __init__(self, fps, total, note='', credit=''):
         super().__init__(fps, total, True, note, credit, primary=True)
@@ -127,14 +163,29 @@ class BodyCanvas(Canvas):
             center = np.asarray(body['center_px'], dtype=float)
             inset = detail(rgb, quads, center)
             factors = np.array([sw/w, sh/h])
-            view = annotated(view, [(q+.5)*factors-.5 for q in quads],
-                             (center+.5)*factors-.5, label=True)
+            if 'tracks' in frame:
+                view = fleet_overlay(view, frame, factors)
+            else:
+                view = annotated(view, [(q+.5)*factors-.5 for q in quads],
+                                 (center+.5)*factors-.5, label=True)
             if not body['reference_only']:
                 ImageDraw.Draw(im).rectangle((1459, 28, 1570, 62), fill='#382d20')
                 put(im, 1515, 45, '模型估算', 21, GOLD, 'title', 'center')
         else:
             view = Image.fromarray(view)
         im.paste(view, ((1280-sw)//2, 90+(720-sh)//2))
+        if 'tracks' in frame:
+            draw = ImageDraw.Draw(im)
+            draw.rectangle((200, 0, 711, 89), fill=BG)
+            put(im, 216, 44, '多车跟踪', 32, WHITE, 'title')
+            put(im, 387, 45, f"本帧 {len(frame['tracks'])} 辆", 22, MINT, 'title')
+            put(im, 540, 45, f"遮挡保留 {frame['coasting_count']}", 20, QUIET)
+            if body:
+                r0,r1 = body['radii_m']
+                x,y = (1280-sw)//2+22, 90+(720-sh)//2+22
+                draw.rounded_rectangle((x,y,x+345,y+45), radius=8, fill=BG, outline=RULE)
+                put(im, x+14, y+22, '主车半径', 19, GOLD, 'title')
+                put(im, x+110, y+22, f"{r0:.3f} / {r1:.3f} m", 21, WHITE, 'mono')
         panel(im, body, inset)
         n = frame['frame']
         sec = n/self.fps

@@ -67,7 +67,8 @@ def primary_reading(item, fps, reference):
 
 BODY_FIELDS = ('valid', 'frame', 'time_s', 'track_id', 'team', 'label', 'state',
                'reference_only', 'observations', 'x_m', 'y_m', 'z_m', 'distance_m',
-               'pitch_deg', 'yaw_deg', 'omega_rad_s', 'radius_m', 'vx_m_s', 'vy_m_s', 'vz_m_s')
+               'pitch_deg', 'yaw_deg', 'omega_rad_s', 'radius_m', 'vx_m_s', 'vy_m_s', 'vz_m_s',
+               'radius_0_m', 'radius_1_m')
 
 
 def body_reading(item, reference):
@@ -81,6 +82,7 @@ def body_reading(item, reference):
     row.update(zip(('x_m','y_m','z_m'), b['center_m']))
     row.update(zip(('vx_m_s','vy_m_s','vz_m_s'), b['velocity_m_s']))
     row['observations'] = len(b['indices'])
+    row['radius_0_m'], row['radius_1_m'] = b.get('radii_m', (b['radius_m'],)*2)
     for k in ('track_id','team','label','distance_m','pitch_deg','yaw_deg','omega_rad_s','radius_m'):
         row[k] = b[k]
     return row
@@ -90,7 +92,9 @@ def convert(args, work):
     raw = work/'predictions.jsonl'
     cmd = [args.exe, args.source, raw, '--pose', args.pose, '--team', args.team]
     if args.body:
-        cmd.append('--body')
+        cmd.append('--multi' if args.multi else '--body')
+        if args.second_radius_m is not None:
+            cmd.extend(['--second-radius-m', str(args.second_radius_m)])
         if args.radius_m is not None:
             cmd.extend(['--radius-m', str(args.radius_m)])
     subprocess.run(cmd, check=True)
@@ -101,7 +105,7 @@ def convert(args, work):
     with raw.open() as stream:
         total = sum(1 for _ in stream)
     single = not args.all_boards
-    mode = 'body' if args.body else 'primary' if single else 'pose'
+    mode = 'multi' if args.multi else 'body' if args.body else 'primary' if single else 'pose'
     stem = 'RM27-'+mode
     outputs = [work/(mode+'.jsonl') if single else raw, work/(stem+'.csv')]
     cfg = cv.FileStorage(str(args.pose), cv.FILE_STORAGE_READ)
@@ -130,12 +134,24 @@ def convert(args, work):
             columns = BODY_FIELDS if args.body else PRIMARY_FIELDS if single else FIELDS
             table = csv.DictWriter(stream_out, fieldnames=columns)
             table.writeheader()
+            if args.multi:
+                outputs.append(work/'RM27-tracks.csv')
+                detail_out = files.enter_context(outputs[-1].open('w', newline=''))
+                tracks = csv.DictWriter(detail_out, fieldnames=BODY_FIELDS)
+                tracks.writeheader()
             for idx, line in enumerate(stream):
                 item = json.loads(line)
                 if item['frame'] != idx:
                     raise ValueError(f'nonconsecutive detector frame {idx}')
                 if single:
                     row = body_reading(item, reference) if args.body else primary_reading(item, fps, reference)
+                    if args.multi:
+                        if bool(item['tracks']) != bool(row['valid']) or (
+                                row['valid'] and item['body'] not in item['tracks']):
+                            raise ValueError('inconsistent primary vehicle')
+                        for track in item['tracks']:
+                            tracks.writerow(body_reading(dict(item, body=track, body_state=track['state']),
+                                                         reference))
                     table.writerow(row)
                     rows = [row] if row['valid'] else []
                     summary = {k: v for k, v in item.items() if k != 'detections'}
@@ -173,6 +189,8 @@ def main():
     ap.add_argument('--pose', type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
     modes.add_argument('--body', action='store_true', help='estimate the center of a four-panel vehicle')
+    modes.add_argument('--multi', action='store_true', help='associate multiple vehicles with one primary')
+    ap.add_argument('--second-radius-m', type=float, help='enable alternating radii with this second prior')
     ap.add_argument('--radius-m', type=float, help='initial panel ring radius in metres for --body')
     modes.add_argument('--all-boards', action='store_true', help='diagnostic CSV and A/B display')
     ap.add_argument('--team', choices=('red','blue','both'), default='both')
@@ -180,10 +198,12 @@ def main():
     ap.add_argument('--credit', default='', help='video source name')
     ap.add_argument('--csv-only', action='store_true', help='export JSONL and CSV without rendering')
     args = ap.parse_args()
-    if args.radius_m is not None and not args.body:
-        ap.error('--radius-m requires --body')
+    args.body = args.body or args.multi
+    if (args.radius_m is not None or args.second_radius_m is not None) and not args.body:
+        ap.error('radius parameters require --body or --multi')
     args.output.mkdir(parents=True, exist_ok=True)
     for name in ['RM27-pose.mp4', 'RM27-pose.csv', 'predictions.jsonl',
+                 'RM27-multi.mp4', 'RM27-multi.csv', 'multi.jsonl', 'RM27-tracks.csv',
                  'RM27-body.mp4', 'RM27-body.csv', 'body.jsonl',
                  'RM27-primary.mp4', 'RM27-primary.csv', 'primary.jsonl']:
         dest = args.output/name

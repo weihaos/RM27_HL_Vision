@@ -1,5 +1,6 @@
 """Rendered checkerboards only. No camera, model or recording is required."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -108,6 +109,13 @@ class CalibrationTest(unittest.TestCase):
         plate = fs.getNode('plate_sizes_m').getNode('all').mat().ravel()
         np.testing.assert_allclose(plate, [.170, .150])
         fs.release()
+        exe = os.environ.get('RM27_TEST_VIDEO_EXE')
+        if exe:
+            raw = self.root/'from_cpp.jsonl'
+            subprocess.run([exe, src, raw, '--pose', dest, '--multi-only'], check=True)
+            frames = [json.loads(s) for s in raw.read_text().splitlines()]
+            self.assertEqual(len(frames), 2*len(self.frames))
+            self.assertTrue(all(f['body'] is None for f in frames))
 
     def check_intrinsics(self, dest, report):
         fs = cv.FileStorage(str(dest), cv.FILE_STORAGE_READ)
