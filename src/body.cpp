@@ -35,7 +35,7 @@ cv::Vec3d offset(double theta, double radius) {
 cv::Vec3d position(const State& x) { return {x[0],x[1],x[2]}; }
 
 // Constant-velocity prior. Radius evolves much more slowly than the center.
-void propagate(State& x, Cov& p, double dt) {
+void propagate(State& x, Cov& p, double dt, bool uncertain) {
     Cov f=Cov::eye();
     for (int i=0;i<3;++i) f(i,i+3)=dt;
     f(PHASE,RATE)=dt;
@@ -47,8 +47,8 @@ void propagate(State& x, Cov& p, double dt) {
         p(i,i)+=a*a; p(j,j)+=b*b;
         p(i,j)+=a*b; p(j,i)+=a*b;
     };
-    accelerate(0,3,1.0); accelerate(1,4,.6); accelerate(2,5,1.6);
-    accelerate(PHASE,RATE,18.);
+    accelerate(0,3,uncertain ? .6 : 1.0); accelerate(1,4,.6); accelerate(2,5,1.6);
+    accelerate(PHASE,RATE,uncertain ? 25. : 18.);
     p(RADIUS,RADIUS)+=sq(.001)*dt;
 }
 
@@ -71,7 +71,7 @@ bool correct(State& x, Cov& p, const Match& match, double prior) {
     // Near head-on, mirror IPPE roots can have nearly equal residuals.
     // Allow displacement of the plate center to inform phase in that case.
     const double incidence=std::abs(std::sin(o.heading+std::atan(u)));
-    const double angular=o.ambiguous ? .13+.34*std::max(0.,1.-incidence/.55) : .14;
+    const double angular=o.ambiguous ? .13+1.7*sq(std::max(0.,1.-incidence/.60)) : .14;
     const auto noise=cv::Matx44d::diag(cv::Vec4d{
         sq(lateral),sq(lateral*1.3),sq(.035*o.pos[2]*k),sq(angular*k)});
     const auto ph=p*h.t();
@@ -188,6 +188,13 @@ struct BodyTracker::Impl {
         const auto& first=*m.first.obs;
         double a=first.heading;
         if (m.second.obs) a+=.5*wrap(m.second.obs->heading-quarter-a);
+        else if (first.ambiguous) {
+            // At grazing differences in reprojection error the two normals
+            // disagree on the sign of the tilt. Use the viewing axis as a
+            // symmetric prior only for nearly front-on initialization.
+            const double front=-std::atan2(first.pos[0],first.pos[2]);
+            if (std::abs(wrap(a-front))<.25) a=front;
+        }
         auto center=first.pos-offset(a,r);
         if (m.second.obs) center=(center+m.second.obs->pos-offset(a+quarter,r))*.5;
         x=State{center[0],center[1],center[2],0,0,0,a,0,r};
@@ -230,7 +237,8 @@ struct BodyTracker::Impl {
         if (time-seen>cfg.max_gap_s) state=BodyState::Lost;
         Matches m;
         if (state!=BodyState::Lost) {
-            propagate(x,p,time-last);
+            const bool uncertain=obs.size()==2 && obs[0].index==obs[1].index;
+            propagate(x,p,time-last,uncertain);
             m=associate(ds,time-seen);
         } else {
             m=initialize(ds);
