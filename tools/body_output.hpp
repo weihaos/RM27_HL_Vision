@@ -1,14 +1,11 @@
 #pragma once
-#include <rm27/body.hpp>
+#include <rm27/multi.hpp>
 #include <opencv2/calib3d.hpp>
 #include <ostream>
 
 namespace body_io {
-inline void write(std::ostream& out, const std::optional<rm27::BodyObservation>& value,
-                  rm27::BodyState state, const rm27::CameraModel& camera, bool reference) {
-    out<<",\"body_state\":\""<<rm27::name(state)<<"\",\"body\":";
-    if (!value) { out<<"null"; return; }
-    const auto& b=*value;
+inline void observation(std::ostream& out, const rm27::BodyObservation& b,
+                        const rm27::CameraModel& camera, bool reference) {
     const auto& t=b.center_m;
     const auto& v=b.velocity_m_s;
     cv::Point3d center(t[0],t[1],t[2]);
@@ -24,11 +21,30 @@ inline void write(std::ostream& out, const std::optional<rm27::BodyObservation>&
        <<",\"velocity_m_s\":["<<v[0]<<','<<v[1]<<','<<v[2]<<']'
        <<",\"pitch_deg\":"<<b.bearing.pitch_deg<<",\"yaw_deg\":"<<b.bearing.yaw_deg
        <<",\"distance_m\":"<<b.distance_m<<",\"omega_rad_s\":"<<b.omega_rad_s
-       <<",\"radius_m\":"<<b.radius_m<<",\"indices\":[";
+       <<",\"radius_m\":"<<b.radius_m
+       <<",\"radii_m\":["<<b.radii_m[0]<<','<<b.radii_m[1]<<"],\"indices\":[";
     for (std::size_t j=0;j<b.count;++j) {
         if (j) out<<',';
         out<<b.indices[j];
     }
     out<<"]}";
+}
+
+inline void write(std::ostream& out, const std::optional<rm27::BodyObservation>& value,
+                  rm27::BodyState state, const rm27::CameraModel& camera, bool reference,
+                  const rm27::MultiObservation* multi=nullptr) {
+    out<<",\"body_state\":\""<<rm27::name(state)<<"\",\"body\":";
+    if (value) observation(out,*value,camera,reference);
+    else out<<"null";
+    if (multi) {
+        out<<",\"coasting_count\":"<<multi->coasting<<",\"tracks\":[";
+        bool first=true;
+        for (const auto& b:multi->tracks) {
+            if (!first) out<<',';
+            observation(out,b,camera,reference);
+            first=false;
+        }
+        out<<']';
+    }
 }
 } // namespace body_io
