@@ -21,7 +21,7 @@ struct Timing { // milliseconds, per call
 };
 struct Config {
     int threshold=48;
-    float minScore=.6f, minMargin=.04f, minRail=.38f;
+    float minScore=.6f, minMargin=.04f, minRail=.30f;
     int stride=4;
     bool parallel=false;
 };

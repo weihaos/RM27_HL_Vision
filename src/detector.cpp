@@ -98,40 +98,55 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             if(height<13 || width<5 || (width<9 && height<15)) continue;
             lap(t.geometry);
             auto d=classify(m.light,q,color);
-            bool reliable=width>=8 && width/height>=.32f && d.score>=cfg.minScore &&
-                d.margin>=cfg.minMargin && d.rail>=cfg.minRail;
-            if(height<24 && (d.score<.69f || d.margin<.09f)) reliable=false;
+            const bool tiny=height<25;
+            float initRatio=aspect(initial);
+            bool reliable=width>=8 && width/height>=.32f && d.score>=.60f &&
+                d.margin>=.04f && d.rail>=.38f;
+            if(tiny && (d.score<.69f || d.margin<.09f)) reliable=false;
             if(width/height<.72f && d.score<.70f) reliable=false;
-            if(!reliable && aspect(initial)<.78f && aspect(initial)>.20f && peak>=95) {
-                // A three-sided panel can pull the fourth fit onto the glyph.
-                // Compare a translated rail and two partial corrections of the raw hull.
+            if(!reliable && initRatio<.78f && initRatio>.20f && peak>=95) {
+                // Three-sided panels. A missing rail can pull the fit onto a stroke.
+                // For unresolved LED spacing, regularize the hull toward the fitted
+                // ridge instead of extrapolating an entire side from a few pixels.
                 Quad alt;
                 float rank=0;
                 auto probe=[&](const Quad& t){
                     if(aspect(t)<.26f) return;
                     auto h=phaseMatch(m.light,t,color);
-                    float merit=h.score+.40f*std::min(h.margin,.3f);
-                    if(h.margin>.075f && h.rail>.30f && h.score>.58f && merit>rank){
+                    float merit=h.score+.45f*std::min(h.margin,.35f);
+                    if(h.margin>.075f && h.rail>.30f && h.score>.54f && merit>rank){
                         h.inferred=true;
                         d=h;rank=merit;
                     }
                 };
-                if(height>=25 && side(initial,q,alt)) probe(alt);
+                if(!tiny && side(initial,q,alt)) probe(alt);
                 if(rank<.87f){
                     bool left=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
                     int k=left?1:0;
-                    for(float f:{.20f,.38f}){
+                    for(float f:tiny?std::array<float,3>{.02f,.13f,.24f}:
+                                     std::array<float,3>{.20f,.38f,.52f}){
                         for(int j=0;j<4;++j) alt[j]=initial[j]*.52f+q[j]*.48f;
+                        if(tiny){
+                            Quad temp=alt;
+                            for(int j=0;j<4;++j) alt[j]=temp[j]*.95f+temp[j^3]*.05f;
+                        }
                         alt[k]+=(alt[k]-alt[k^1])*f;
                         alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
                         probe(alt);
                     }
+                    if(!tiny && initRatio<.52f && rank<.78f){
+                        alt=q;
+                        alt[k]+=(q[k]-q[k^1])*.40f;
+                        alt[3-k]+=(q[3-k]-q[(3-k)^1])*.40f;
+                        probe(alt);
+                    }
                 }
-                reliable=rank>(height>=25?.727f:.71f);
+                reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.12f);
             }
             lap(t.classify);
             float ratio=aspect(d.quad);
-            if(reliable && ratio>=.26f && ratio<1.65f){
+            if(reliable && ratio>=.26f && ratio<1.65f &&
+               d.score>=cfg.minScore && d.margin>=cfg.minMargin && d.rail>=cfg.minRail){
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
             }
