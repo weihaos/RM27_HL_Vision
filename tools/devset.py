@@ -20,7 +20,8 @@ def pack(split,refs):
                 if f.stem not in names:raise ValueError('split mismatch')
                 gt.extend([f.stem,g] for g in json.loads(f.read_text()))
     if not gt:raise ValueError('no data')
-    stem=Path('data')/(split+('_refs' if refs else '_pack'))
+    stem=Path('data/seq')/(split+('_refs' if refs else '_pack'))
+    stem.parent.mkdir(exist_ok=True)
     vpath=stem.with_suffix('.avi')
     jpath=stem.with_suffix('.json')
     gt.sort(key=lambda r:(r[0],r[1]['frame']))
@@ -33,8 +34,11 @@ def pack(split,refs):
                 if cap:cap.release()
                 cap=cv2.VideoCapture(f'data/official/{k}.mp4')
                 key=k
-            cap.set(1,g['frame'])
-            ok,a=cap.read()
+                idx=-1
+            while idx<g['frame']:
+                if not cap.grab():raise ValueError('short decode '+k)
+                idx+=1
+            ok,a=cap.retrieve()
             if not ok or round(cap.get(1))!=g['frame']+1:raise ValueError(k)
             v.write(a)
         v.release();cap.release()

@@ -35,7 +35,7 @@ for mode in ('L1','L2'):
     rows=json.load(open('data/red-3.json'))
     results[mode]['red']=evaluate(('red-3',g,ps[g['frame']]) for g in rows)
     for small in (False,True):
-        frames,_=infer('data/dev_pack.avi',small)
-        results[mode]['official_small' if small else 'official_default']=evaluate((k,g,p) for (k,g),p in zip(json.load(open('data/dev_pack.json')),frames))
+        frames,_=infer('data/seq/dev_pack.avi',small)
+        results[mode]['official_small' if small else 'official_default']=evaluate((k,g,p) for (k,g),p in zip(json.load(open('data/seq/dev_pack.json')),frames))
     print(mode,results[mode]['full'],flush=True)
     (dst/'compare.json').write_text(json.dumps(results,indent=2))

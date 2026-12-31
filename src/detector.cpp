@@ -221,6 +221,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             if(reliable && ratio>=.26f && ratio<1.65f &&
                d.score>=cfg.minScore && d.margin>=cfg.minMargin && d.rail>=cfg.minRail){
                 if(!d.inferred){
+                    lap(t.postprocess);
                     // Softly shrink the opposite-edge discrepancy when it is of the
                     // order of the sensor uncertainty. Preserve strong perspective.
                     auto& v=d.quad;
@@ -240,6 +241,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                         float scale=unresolved*std::min(.013f,.34f/std::max(width,height));
                         for(auto& u:v) u+=(u-center)*scale;
                     }
+                    lap(t.refine);
                 }
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
