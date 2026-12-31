@@ -82,6 +82,15 @@ int main() try {
     check(many.tracks.size()==3 && many.primary->track_id>last,"reset, team and label separation");
     config.max_tracks=1;
     check(MultiBodyTracker(config).update(0,one.ds,one.ps).tracks.size()==1,"track limit");
+    Frame weak;
+    weak.add(0,{0,.05,3.});
+    weak.ds[0].score=.74f;
+    MultiBodyTracker waiting(config);
+    check(!waiting.update(0,weak.ds,weak.ps).primary,"hold a weak single start");
+    weak.ds[0].score=.96f;
+    check(!waiting.update(.02,weak.ds,weak.ps).primary,"wait for confirmation");
+    auto confirmed=waiting.update(.04,weak.ds,weak.ps);
+    check(confirmed.primary && confirmed.primary->state==BodyState::Tracking,"publish confirmed track");
     int caught=0;
     try { tracker.update(0,{},{}); } catch(const std::invalid_argument&) {++caught;}
     try { tracker.update(1,one.ds,{}); } catch(const std::invalid_argument&) {++caught;}

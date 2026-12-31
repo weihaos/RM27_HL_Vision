@@ -64,6 +64,7 @@ struct Track {
     BodyTracker filter;
     BodyObservation last;
     double seen;
+    bool pending=false;
 };
 
 // Avoid duplicate births from an extra panel on the same ring. This test
@@ -184,11 +185,12 @@ struct MultiBodyTracker::Impl {
         auto accept=[&](Track& t,BodyObservation b) {
             b.track_id=t.id;
             for (std::size_t i=0;i<b.count;++i) consumed[b.indices[i]]=true;
+            const bool weak=b.count==1 && ds[b.indices[0]].score<cfg.min_birth_score;
+            t.pending=b.count==1 && b.state==BodyState::Tentative && (t.pending || weak);
             t.seen=time;
             t.last=b;
             // Keep weak single-face starts internal until corroborated.
-            if (b.state==BodyState::Tentative && b.count==1 &&
-                ds[b.indices[0]].score<cfg.min_birth_score) return;
+            if (t.pending) return;
             out.tracks.push_back(b);
         };
         std::vector<std::size_t> group;
@@ -199,7 +201,7 @@ struct MultiBodyTracker::Impl {
             auto& t=active[i];
             auto b=apply(t.filter,time,ds,poses,group);
             if (b) accept(t,*b);
-            else if (t.filter.state()==BodyState::Coasting) ++out.coasting;
+            else if (!t.pending && t.filter.state()==BodyState::Coasting) ++out.coasting;
         }
 
         // Seed each new ring from remaining observations. BodyTracker itself

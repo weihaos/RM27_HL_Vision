@@ -58,7 +58,7 @@ int main(int argc,char** argv) try {
     std::optional<PoseSolver> solver;
     bool reference=false, primary_only=false;
     PrimarySelector selector;
-    bool body_enabled=false, body_only=false, multi=false;
+    bool body_enabled=false, body_only=false, multi=false, mode_set=false;
     std::optional<MultiBodyTracker> fleet;
     BodyConfig model;
     std::optional<BodyTracker> tracker;
@@ -70,6 +70,10 @@ int main(int argc,char** argv) try {
         std::string a=argv[i];
         if(a=="--bayer"){raw=true;continue;}
 #ifdef RM27_VIDEO_POSE
+        if(a=="--multi" || a=="--multi-only" || a=="--body" || a=="--body-only" || a=="--primary-only") {
+            if(mode_set) throw std::invalid_argument("choose one output mode");
+            mode_set=true;
+        }
         if(a=="--multi"){multi=body_enabled=true;continue;}
         if(a=="--multi-only"){multi=body_only=body_enabled=true;continue;}
         if(a=="--body"){body_enabled=true;continue;}
