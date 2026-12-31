@@ -9,6 +9,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <chrono>
+#ifdef RM27_VIDEO_POSE
+#include "pose_output.hpp"
+#endif
 
 namespace fs=std::filesystem;
 using namespace rm27;
@@ -33,11 +36,15 @@ static void write(std::ostream& out,const Detection& d){
        <<"\",\"score\":"<<d.score<<",\"inferred\":"<<(d.inferred?"true":"false")<<",\"rail\":"<<d.rail<<",\"margin\":"<<d.margin<<",\"quad\":[";
     int i=0;
     for(auto p:d.quad) out<<(i++?",":"")<<'['<<p.x<<','<<p.y<<']';
-    out<<"]}";
+    out<<"]";
 }
 int main(int argc,char** argv) try {
     if(argc<3) {
-        std::cerr<<"Usage: rm27_video input.mp4 frames.jsonl [--overlay path.mp4] [--team both|red|blue] [--bayer] [--stride N] [--threshold N] [--score N] [--margin N] [--rail N] [--threads N]\n";
+        std::cerr<<"Usage: rm27_video input.mp4 frames.jsonl [--overlay path.mp4] [--team both|red|blue] [--bayer] [--stride N] [--threshold N] [--score N] [--margin N] [--rail N] [--threads N]"
+#ifdef RM27_VIDEO_POSE
+                 <<" [--pose calibration.yml]"
+#endif
+                 <<"\n";
         return 2;
     }
     Config config;
@@ -45,12 +52,23 @@ int main(int argc,char** argv) try {
     bool raw=false;
     int n=1;
     fs::path overlay;
+#ifdef RM27_VIDEO_POSE
+    fs::path calibration;
+    std::optional<PoseSolver> solver;
+    bool reference=false;
+#endif
     for(int i=3;i<argc;++i) {
         std::string a=argv[i];
         if(a=="--bayer"){raw=true;continue;}
         if(++i==argc) throw std::runtime_error("missing option value");
         std::string b=argv[i];
         if(a=="--overlay") overlay=b;
+#ifdef RM27_VIDEO_POSE
+        else if(a=="--pose"){
+            if(b.empty()) throw std::invalid_argument("missing pose calibration path");
+            calibration=b;
+        }
+#endif
         else if(a=="--team"){
             if(b=="red") team=Team::Red;
             else if(b=="blue") team=Team::Blue;
@@ -72,6 +90,18 @@ int main(int argc,char** argv) try {
         || (fs::exists(a)&&fs::exists(b)&&fs::equivalent(a,b));};
     if(same(argv[1],argv[2]) || (!overlay.empty() && (same(argv[1],overlay)||same(argv[2],overlay))))
         throw std::runtime_error("paths must be distinct");
+#ifdef RM27_VIDEO_POSE
+    if(!calibration.empty()) {
+        if(same(calibration,argv[2]) || (!overlay.empty() && same(calibration,overlay)))
+            throw std::runtime_error("output paths must differ from calibration");
+        auto cfg=loadPoseConfig(calibration.string());
+        if(cfg.camera.image_size!=cv::Size(int(cap.get(cv::CAP_PROP_FRAME_WIDTH)),int(cap.get(cv::CAP_PROP_FRAME_HEIGHT))))
+            throw std::invalid_argument("pose calibration resolution does not match video");
+        reference=cfg.reference_only;
+        if(reference) std::cerr<<"Reference calibration only. Outputs are illustrative.\n";
+        solver.emplace(cfg);
+    }
+#endif
     std::ofstream out(argv[2]);
     out.exceptions(std::ios::badbit|std::ios::failbit);
     out<<std::fixed<<std::setprecision(5);
@@ -88,14 +118,31 @@ int main(int argc,char** argv) try {
         auto ds=detector.detect(raw?bayer:frame,raw?Format::BayerRG8:Format::BGR8,team);
         double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();
         out<<"{\"frame\":"<<frames<<",\"ms\":"<<ms<<",\"detections\":[";
+#ifdef RM27_VIDEO_POSE
+        double pose_ms=0;
+#endif
         bool comma=false;
         for(auto& d:ds) {
             if(comma) out<<',';
-            write(out,d);comma=true;
+            write(out,d);
+#ifdef RM27_VIDEO_POSE
+            if(solver) {
+                auto start=std::chrono::steady_clock::now();
+                auto pose=solver->solve(d,frame.size());
+                pose_ms+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+                pose_io::write(out,pose,reference);
+            }
+#endif
+            out<<'}';
+            comma=true;
             if(!overlay.empty()) draw(frame,d);
             ++count;
         }
-        out<<"]}\n";
+        out<<']';
+#ifdef RM27_VIDEO_POSE
+        if(solver) out<<",\"pose_ms\":"<<pose_ms;
+#endif
+        out<<"}\n";
         if(!overlay.empty()){
             if(!frames && !video.open(overlay.string(),cv::VideoWriter::fourcc('m','p','4','v'),cap.get(cv::CAP_PROP_FPS),frame.size()))
                 throw std::runtime_error("cannot open overlay");

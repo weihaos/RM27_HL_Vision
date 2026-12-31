@@ -1,4 +1,4 @@
 @PACKAGE_INIT@
 include(CMakeFindDependencyMacro)
-find_dependency(OpenCV 4 COMPONENTS core imgproc)
+find_dependency(OpenCV 4 COMPONENTS @RM27_CV_COMPONENTS@)
 include("${CMAKE_CURRENT_LIST_DIR}/RM27Targets.cmake")

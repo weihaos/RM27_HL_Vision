@@ -1,0 +1,12 @@
+%YAML:1.0
+---
+# Reference intrinsics only. NOT a calibration of your lens or of the RM27 videos.
+# TongjiSuperPower/sp_vision_25 @ bd9f5e798fa3c6dd3b483ae6627796afb41c608d
+# configs/demo.yaml L66-67, 1440x1080 from assets/demo/demo.avi header.
+# MIT, see TONGJI_LICENSE.txt. No 2025 light-bar dimensions are used.
+reference_only: 1
+image_width: 1440
+image_height: 1080
+camera_matrix: [1818.3669452465165, 0., 751.06226574703498, 0., 1822.494494078506, 530.43671556112133, 0., 0., 1.]
+distort_coeffs: [-0.077944626599568856, 0.15447826031486889, -0.0025714394278524674, 0.00083016311301273629, 0.]
+# No rail distances supplied. This produces bearing_only for valid quads.
