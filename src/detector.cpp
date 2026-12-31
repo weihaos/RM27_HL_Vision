@@ -88,31 +88,50 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 }
             }
             Quad q;
-            if(peak<66 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
+            if(peak<80 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);
             lap(t.refine);
             float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
             float height=.5f*(length(q[2]-q[1])+length(q[3]-q[0]));
-            if(width<8 || height<11 || (width<12 && height>2.3f*width)) continue;
+            if(height<13 || width<5 || (width<9 && height<15)) continue;
             lap(t.geometry);
             auto d=classify(m.light,q,color);
-            // When an occluded end was fitted to a glyph, test a translated rail.
-            Quad alt;
-            bool inferred=false;
-            if((d.score<cfg.minScore || d.margin<cfg.minMargin || d.rail<cfg.minRail)
-                && side(initial,q,alt)){
-                auto retry=phaseMatch(m.light,alt,color);
-                if(retry.score>.70f && retry.margin>.065f && retry.rail>.30f){
-                    d=retry; q=alt; inferred=true;
+            bool reliable=width>=8 && width/height>=.32f && d.score>=cfg.minScore &&
+                d.margin>=cfg.minMargin && d.rail>=cfg.minRail;
+            if(height<24 && (d.score<.69f || d.margin<.09f)) reliable=false;
+            if(width/height<.72f && d.score<.70f) reliable=false;
+            if(!reliable && aspect(initial)<.78f && aspect(initial)>.20f && peak>=95) {
+                // A three-sided panel can pull the fourth fit onto the glyph.
+                // Compare a translated rail and two partial corrections of the raw hull.
+                Quad alt;
+                float rank=0;
+                auto probe=[&](const Quad& t){
+                    if(aspect(t)<.26f) return;
+                    auto h=phaseMatch(m.light,t,color);
+                    float merit=h.score+.40f*std::min(h.margin,.3f);
+                    if(h.margin>.075f && h.rail>.30f && h.score>.58f && merit>rank){
+                        h.inferred=true;
+                        d=h;rank=merit;
+                    }
+                };
+                if(height>=25 && side(initial,q,alt)) probe(alt);
+                if(rank<.87f){
+                    bool left=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
+                    int k=left?1:0;
+                    for(float f:{.20f,.38f}){
+                        for(int j=0;j<4;++j) alt[j]=initial[j]*.52f+q[j]*.48f;
+                        alt[k]+=(alt[k]-alt[k^1])*f;
+                        alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
+                        probe(alt);
+                    }
                 }
+                reliable=rank>(height>=25?.727f:.71f);
             }
             lap(t.classify);
-            float ratio=aspect(q);
-            if(ratio>=.32f && ratio<1.65f && d.score>=cfg.minScore &&
-               d.margin>=cfg.minMargin && (inferred || d.rail>=cfg.minRail)){
-                d.inferred=inferred;
+            float ratio=aspect(d.quad);
+            if(reliable && ratio>=.26f && ratio<1.65f){
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
             }
