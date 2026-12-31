@@ -224,8 +224,18 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     // order of the sensor uncertainty. Preserve strong perspective.
                     auto& v=d.quad;
                     P skew=v[0]+v[2]-v[1]-v[3];
-                    P delta=skew*(.16f/(1+skew.dot(skew)*.25f));
+                    // Reduce corner noise when the perspective distortion is
+                    // below a single LED pitch. Strong foreshortening is retained.
+                    P delta=skew*(raw ? .16f/(1+skew.dot(skew)*.25f) :
+                                         .242f/(1+skew.dot(skew)*.055f));
                     v[0]-=delta;v[1]+=delta;v[2]-=delta;v[3]+=delta;
+                    if(!raw){
+                        // Compensate inward ridge bias from interior LED spill,
+                        // at most one fifth of a pixel on each normal.
+                        P center=(v[0]+v[1]+v[2]+v[3])*.25f;
+                        float scale=std::min(.013f,.4f/std::max(width,height));
+                        for(auto& u:v) u+=(u-center)*scale;
+                    }
                 }
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
