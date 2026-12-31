@@ -1,6 +1,7 @@
 #include "scan.hpp"
 #include "mosaic.hpp"
 #include "classify.hpp"
+#include "edge.hpp"
 #include "candidates.hpp"
 #include <chrono>
 #include <stdexcept>
@@ -223,9 +224,22 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     // Softly shrink the opposite-edge discrepancy when it is of the
                     // order of the sensor uncertainty. Preserve strong perspective.
                     auto& v=d.quad;
+                    float unresolved=std::clamp((4.5f-height/15.f)/1.5f,0.f,1.f);
+                    if(!raw && unresolved>0) v=flankCenters(m.light,v);
                     P skew=v[0]+v[2]-v[1]-v[3];
-                    P delta=skew*(.16f/(1+skew.dot(skew)*.25f));
+                    // Reduce corner noise when the perspective distortion is
+                    // below a single LED pitch. Strong foreshortening is retained.
+                    float prior=.16f/(1+skew.dot(skew)*.25f);
+                    float tight=.245f/(1+skew.dot(skew)*.05f);
+                    P delta=skew*(raw ? prior : prior+(tight-prior)*unresolved);
                     v[0]-=delta;v[1]+=delta;v[2]-=delta;v[3]+=delta;
+                    if(!raw && unresolved>0){
+                        // At sub-resolved LED pitch, the neighboring foreground
+                        // biases the ridge toward the interior of the panel.
+                        P center=(v[0]+v[1]+v[2]+v[3])*.25f;
+                        float scale=unresolved*std::min(.013f,.34f/std::max(width,height));
+                        for(auto& u:v) u+=(u-center)*scale;
+                    }
                 }
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
