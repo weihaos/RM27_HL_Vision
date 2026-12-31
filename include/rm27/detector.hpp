@@ -14,6 +14,7 @@ struct Detection {
     Team team;
     Label label;
     float score, margin, rail;
+    bool inferred=false; // one side was reconstructed
 };
 struct Timing { // milliseconds, per call
     double preprocess=0, candidates=0, geometry=0, refine=0, classify=0, postprocess=0;

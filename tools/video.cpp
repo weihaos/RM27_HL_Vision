@@ -30,7 +30,7 @@ static void draw(cv::Mat& img,const Detection& d) {
 }
 static void write(std::ostream& out,const Detection& d){
     out<<"{\"team\":\""<<name(d.team)<<"\",\"label\":\""<<name(d.label)
-       <<"\",\"score\":"<<d.score<<",\"rail\":"<<d.rail<<",\"margin\":"<<d.margin<<",\"quad\":[";
+       <<"\",\"score\":"<<d.score<<",\"inferred\":"<<(d.inferred?"true":"false")<<",\"rail\":"<<d.rail<<",\"margin\":"<<d.margin<<",\"quad\":[";
     int i=0;
     for(auto p:d.quad) out<<(i++?",":"")<<'['<<p.x<<','<<p.y<<']';
     out<<"]}";

@@ -41,7 +41,7 @@ struct Bank {
         }
     }
 };
-inline Detection classify(const cv::Mat& m,const Quad& q,Team team) {
+inline Detection phaseMatch(const cv::Mat& m,const Quad& q,Team team) {
     static const Bank bank;
     Map f(q);
     float rails[4]={}, peak=0;
@@ -63,8 +63,12 @@ inline Detection classify(const cv::Mat& m,const Quad& q,Team team) {
     for(int k=0;k<6;++k){
         float score=0;
         for(auto& ref:bank.patterns[k]){
+            // Independent partial sums let AVX2 reduce the inner product without fast-math.
+            float partial[8]={};
+            for(int j=0;j<cells;j+=8) for(int b=0;b<8;++b)
+                partial[b]+=vec[j+b]*ref[j+b];
             float dot=0;
-            for(int j=0;j<cells;++j) dot+=vec[j]*ref[j];
+            for(auto z:partial) dot+=z;
             score=std::max(score,dot/norm);
         }
         if(score>best.score){
@@ -72,6 +76,32 @@ inline Detection classify(const cv::Mat& m,const Quad& q,Team team) {
         } else runner=std::max(score,runner);
     }
     best.margin=best.score-runner;
+    return best;
+}
+
+// An obscured side rail compresses the apparent board. Re-evaluate the
+// interior using each of two plausible hidden-rail extensions.
+inline Detection classify(const cv::Mat& m,const Quad& q,Team team) {
+    auto best=phaseMatch(m,q,team);
+    if(best.score>.73f && best.margin>.065f) return best;
+    const float r=aspect(q), h=(length(q[3]-q[0])+length(q[2]-q[1]))*.5f;
+    // Under twelve pixels across, reject low-margin aliases of the LED strokes.
+    if(h*r<12 && best.margin<.065f) best.score=best.margin=0;
+    if(r>=.77f || h<24 || best.rail<.32f) return best;
+    for(int direction:{-1,1}){
+        Quad alt=q;
+        P v=((q[1]-q[0])+(q[2]-q[3]))*.5f;
+        P offset=v*float(direction)*.28f;
+        int k=direction==1;
+        alt[k]+=offset;
+        alt[3-k]+=offset;
+        auto d=phaseMatch(m,alt,team);
+        if(d.score>.64f && d.margin>.08f && d.rail>.36f &&
+           d.score+.3f*d.margin>best.score+.3f*best.margin+.03f){
+            best=d;
+            best.quad=q;
+        }
+    }
     return best;
 }
 }

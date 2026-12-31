@@ -122,4 +122,24 @@ inline Quad refine(const cv::Mat& m,const Quad& q) {
     }
     return aspect(out)>0?out:q;
 }
+// A narrow side may hide a vertical rail. Infer that rail by translating
+// the visible side along the observed horizontal direction, only as a fallback.
+inline bool side(const Quad& q,const Quad& out,Quad& corrected) {
+    float ratio=aspect(q);
+    if(ratio>=.74f || ratio<=.22f || aspect(out)<=0) return false;
+    P h=(q[1]-q[0]+q[2]-q[3])*.5f;
+    if(std::abs(h.y)<=.10f*std::abs(h.x)) return false;
+    bool left=h.y>0;
+    P a=out[left?0:1], b=out[left?3:2], v=b-a;
+    float w=std::max(length(q[1]-q[0]),length(q[2]-q[3]));
+    P t=out[1]-out[0], u=out[2]-out[3];
+    P dir=h/length(h)+(t/length(t)+u/length(u))*.5f;
+    dir*=w*1.04f/length(dir);
+    float target=.5f*(length(q[3]-q[0])+length(q[2]-q[1]));
+    P center=(a+b)*.5f;
+    v*=.5f+.5f*target/length(v);
+    a=center-v*.5f; b=center+v*.5f;
+    corrected=left?Quad{a,a+dir,b+dir,b}:Quad{a-dir,a,b,b-dir};
+    return aspect(corrected)>0;
+}
 }

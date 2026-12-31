@@ -90,6 +90,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             Quad q;
             if(peak<66 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
+            const Quad initial=q;
             q=refine(m.light,q);
             lap(t.refine);
             float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
@@ -97,10 +98,21 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             if(width<8 || height<11 || (width<12 && height>2.3f*width)) continue;
             lap(t.geometry);
             auto d=classify(m.light,q,color);
+            // When an occluded end was fitted to a glyph, test a translated rail.
+            Quad alt;
+            bool inferred=false;
+            if((d.score<cfg.minScore || d.margin<cfg.minMargin || d.rail<cfg.minRail)
+                && side(initial,q,alt)){
+                auto retry=phaseMatch(m.light,alt,color);
+                if(retry.score>.70f && retry.margin>.065f && retry.rail>.30f){
+                    d=retry; q=alt; inferred=true;
+                }
+            }
             lap(t.classify);
             float ratio=aspect(q);
             if(ratio>=.32f && ratio<1.65f && d.score>=cfg.minScore &&
-               d.margin>=cfg.minMargin && d.rail>=cfg.minRail){
+               d.margin>=cfg.minMargin && (inferred || d.rail>=cfg.minRail)){
+                d.inferred=inferred;
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
             }
