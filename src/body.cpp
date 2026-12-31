@@ -17,6 +17,7 @@ struct Observation {
     std::size_t index;
     cv::Vec3d pos;
     double heading, error;
+    bool ambiguous;
 };
 struct Match {
     const Observation* obs=nullptr;
@@ -46,8 +47,8 @@ void propagate(State& x, Cov& p, double dt) {
         p(i,i)+=a*a; p(j,j)+=b*b;
         p(i,j)+=a*b; p(j,i)+=a*b;
     };
-    accelerate(0,3,1.6); accelerate(1,4,.6); accelerate(2,5,1.6);
-    accelerate(PHASE,RATE,12.);
+    accelerate(0,3,1.0); accelerate(1,4,.6); accelerate(2,5,1.6);
+    accelerate(PHASE,RATE,18.);
     p(RADIUS,RADIUS)+=sq(.001)*dt;
 }
 
@@ -67,8 +68,12 @@ bool correct(State& x, Cov& p, const Match& match, double prior) {
     const cv::Vec4d residual{u*pt[2]-pt[0],v*pt[2]-pt[1],o.pos[2]-pt[2],wrap(o.heading-a)};
     const double k=1+.5*o.error;
     const double lateral=(.006+.0015*o.pos[2])*k;
+    // Near head-on, mirror IPPE roots can have nearly equal residuals.
+    // Allow displacement of the plate center to inform phase in that case.
+    const double incidence=std::abs(std::sin(o.heading+std::atan(u)));
+    const double angular=o.ambiguous ? .13+.34*std::max(0.,1.-incidence/.55) : .14;
     const auto noise=cv::Matx44d::diag(cv::Vec4d{
-        sq(lateral),sq(lateral*1.3),sq(.035*o.pos[2]*k),sq(.14*k)});
+        sq(lateral),sq(lateral*1.3),sq(.035*o.pos[2]*k),sq(angular*k)});
     const auto ph=p*h.t();
     bool success=false;
     const auto inv=(h*ph+noise).inv(cv::DECOMP_CHOLESKY,&success);
@@ -115,7 +120,7 @@ struct BodyTracker::Impl {
                 if (!(t[2]>.01) || !std::isfinite(cv::norm(t)) ||
                     !(std::hypot(nx,nz)>.35) || !std::isfinite(nx+nz) ||
                     !std::isfinite(a.rms_px) || a.rms_px<0) return;
-                obs.push_back({i,t,std::atan2(-nx,nz),a.rms_px});
+                obs.push_back({i,t,std::atan2(-nx,nz),a.rms_px,pose.orientation_ambiguous});
             };
             add(*pose.best);
             if (pose.orientation_ambiguous && pose.alternate &&
@@ -124,8 +129,47 @@ struct BodyTracker::Impl {
         }
     }
 
-    // Seed from the strongest visible vehicle. When two adjacent faces are
-    // present, use their left/right ordering to disambiguate the two IPPE roots.
+    // Simultaneous left/right measurements on adjacent faces resolve the
+    // mirror ambiguity without assuming that the previous turn rate is correct.
+    Matches pair(const std::vector<Detection>& ds, const Observation* seed) const {
+        const double r=seed ? cfg.initial_radius_m : x[RADIUS];
+        Matches m;
+        double cost=std::numeric_limits<double>::infinity();
+        for (const auto& l:obs) {
+            if (ds[l.index].team!=team || ds[l.index].label!=label) continue;
+            for (const auto& right:obs) {
+                if (l.index==right.index || ds[right.index].team!=team ||
+                    ds[right.index].label!=label || l.pos[0]/l.pos[2]>=right.pos[0]/right.pos[2])
+                    continue;
+                if (seed && l.index!=seed->index && right.index!=seed->index) continue;
+                const double da=wrap(right.heading-l.heading-quarter);
+                if (std::abs(da)>.55) continue;
+                const double angle=l.heading+.5*da;
+                const auto cl=l.pos-offset(angle,r), cr=right.pos-offset(angle+quarter,r);
+                const auto shift=cr-cl;
+                if (std::abs(shift[0])>.58*r || std::abs(shift[1])>.4*r ||
+                    std::abs(shift[2])>1.8*r) continue;
+                double e=sq(da)+sq(shift[0]/r)+sq(shift[1]/r)+sq(.3*shift[2]/r)
+                    +.02*(l.error+right.error);
+                int j=0;
+                if (!seed) {
+                    const auto c=.5*(cl+cr);
+                    const auto delta=c-position(x);
+                    if (std::abs(delta[0])>1.5*r || std::abs(delta[1])>.5*r ||
+                        std::abs(delta[2])>std::max(2*r,.14*c[2])) continue;
+                    j=(static_cast<int>(std::lround((angle-x[PHASE])/quarter))+8)%4;
+                    e+=sq(delta[0]/r)+sq(delta[1]/r)+sq(.4*delta[2]/r)
+                       +sq(wrap(angle-x[PHASE]-quarter*j));
+                }
+                if (e<cost) {
+                    cost=e;
+                    m={{&l,j,0},{&right,(j+1)%4,0}};
+                }
+            }
+        }
+        return m;
+    }
+
     Matches initialize(const std::vector<Detection>& ds) {
         if (obs.empty()) return {};
         const Observation* seed=nullptr;
@@ -140,25 +184,7 @@ struct BodyTracker::Impl {
         team=ds[seed->index].team; label=ds[seed->index].label;
         const double r=cfg.initial_radius_m;
         Matches m{{seed,0,0},{}};
-        double cost=std::numeric_limits<double>::infinity();
-        for (const auto& a:obs) {
-            if (a.index!=seed->index) continue;
-            for (const auto& b:obs) {
-                if (a.index==b.index || ds[b.index].team!=team || ds[b.index].label!=label) continue;
-                const auto& left=a.pos[0]/a.pos[2]<b.pos[0]/b.pos[2]?a:b;
-                const auto& right=&left==&a?b:a;
-                const double da=wrap(right.heading-left.heading-quarter);
-                const auto shift=right.pos-offset(right.heading,r)-left.pos+offset(left.heading,r);
-                if (std::abs(da)>.56 || std::abs(shift[0])>.65*r ||
-                    std::abs(shift[1])>.4*r || std::abs(shift[2])>1.7*r) continue;
-                const double e=sq(da)+sq(shift[0]/r)+sq(shift[1]/r)+sq(.3*shift[2]/r)
-                    +.02*(a.error+b.error);
-                if (e<cost) {
-                    cost=e;
-                    m={{&left,0,0},{&right,1,0}};
-                }
-            }
-        }
+        if (auto adjacent=pair(ds,seed)) m=adjacent;
         const auto& first=*m.first.obs;
         double a=first.heading;
         if (m.second.obs) a+=.5*wrap(m.second.obs->heading-quarter-a);
@@ -171,6 +197,7 @@ struct BodyTracker::Impl {
     }
 
     Matches associate(const std::vector<Detection>& ds, double age) const {
+        if (auto adjacent=pair(ds,nullptr)) return adjacent;
         std::array<Match,4> slots{};
         const auto center=position(x);
         const double r=x[RADIUS];
@@ -191,12 +218,6 @@ struct BodyTracker::Impl {
         }
         Matches m;
         for (const auto& s:slots) if (s.cost<m.first.cost) m.first=s;
-        if (!m.first.obs) return {};
-        for (const auto& s:slots) {
-            if (!s.obs || s.obs->index==m.first.obs->index ||
-                std::abs(s.slot-m.first.slot)%2!=1) continue;
-            if (s.cost<m.second.cost) m.second=s;
-        }
         return m;
     }
 
@@ -218,6 +239,17 @@ struct BodyTracker::Impl {
         if (!m) {
             if (state!=BodyState::Lost) state=BodyState::Coasting;
             return std::nullopt;
+        }
+        if (m.second.obs) {
+            const double phase=m.first.obs->heading+
+                .5*wrap(m.second.obs->heading-m.first.obs->heading-quarter);
+            const double innovation=wrap(phase-x[PHASE]-quarter*m.first.slot);
+            if (std::abs(innovation)>.30) {
+                // A geometrically consistent pair can expose a motion reversal.
+                // Increase phase uncertainty rather than translating the whole ring.
+                p(PHASE,PHASE)+=sq(.22);
+                p(RATE,RATE)+=sq(5.);
+            }
         }
         if (!correct(x,p,m.first,cfg.initial_radius_m) ||
             (m.second.obs && !correct(x,p,m.second,cfg.initial_radius_m))) {
