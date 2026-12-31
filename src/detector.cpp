@@ -109,23 +109,13 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     }
                 }
             }
-            // Transfer the local high-frequency residual of the native
-            // emitter color to interpolated green sites. Never read outside
-            // the patch or use a sample of the opposite CFA phase.
-            if(raw && patch.rows>38){
-                const int phase=red?0:1;
-                for(int i=2+phase;i<patch.rows-2;i+=2){
-                    auto out=m.light.ptr(i);
-                    auto t=src.ptr(y+i-2)+x,u=src.ptr(y+i)+x,v=src.ptr(y+i+2)+x;
-                    for(int j=2+phase;j<patch.cols-2;j+=2){
-                        int high=4*u[j]-u[j-2]-u[j+2]-t[j]-v[j];
-                        out[j]=cv::saturate_cast<uchar>(out[j]+high/16);
-                    }
-                }
-            }
             Quad q;
-            int floor=raw && patch.rows<=42 ? std::max(26,cfg.threshold-14) : cfg.threshold;
-            if(peak<(raw?60:73) || !initialize(m.signal,std::max(floor,peak*2/5),q)) continue;
+            if(peak<(raw?64:73)) continue;
+            if(!initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)){
+                // Residual isolated chroma spikes can distort the convex hull.
+                // Keep a second contour only if the brighter core is consistent.
+                if(!raw || peak<100 || !initialize(m.signal,peak*3/5,q)) continue;
+            }
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);
@@ -141,6 +131,14 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 d.margin>=.04f && d.rail>=.38f;
             if(tiny && (d.score<.66f || d.margin<.065f)) reliable=false;
             if(width/height<.72f && d.score<.67f) reliable=false;
+            // A highly correlated but phase-ambiguous sample must also
+            // resemble the same code at the neighboring scale.
+            if(raw && !reliable && tiny && width>=12 && d.score>.79f && d.margin>.042f && d.rail>.54f){
+                Quad inner;
+                for(int j=0;j<4;++j) inner[j]=q[j]*.965f+q[j^2]*.035f;
+                auto c=phaseMatch(m.light,inner,color);
+                reliable=c.label==d.label && c.score>.72f && c.margin>.055f;
+            }
             if(!reliable && initRatio<.92f && initRatio>.20f && peak>=95) {
                 // Three-sided panels. A missing rail can pull the fit onto a stroke.
                 // For unresolved LED spacing, regularize the hull toward the fitted
@@ -195,6 +193,27 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     if(rank<.69f) adjust(q,.48f);
                 }
                 reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.10f);
+            }
+            if(raw && !reliable && peak>105 && height<55 && width<1.4f*height){
+                // Probe the upper and lower covers of the ridge with a
+                // simple affine prior instead of using one noisy vertex.
+                Quad box;
+                if(initialize(m.signal,peak*3/5,box)){
+                    const P center=(box[0]+box[1]+box[2]+box[3])*.25f;
+                    const P dx=(box[1]+box[2]-box[0]-box[3])*.25f;
+                    const P dy=(box[2]+box[3]-box[0]-box[1])*.25f;
+                    float rank=.825f;
+                    for(float scale : {.88f,1.f,1.20f}) {
+                        P a=dx*scale,b=dy*.94f;
+                        Quad alt{center-a-b,center+a-b,center+a+b,center-a+b};
+                        if(aspect(alt)<.35f) continue;
+                        auto h=phaseMatch(m.light,alt,color);
+                        float merit=h.score+.32f*h.margin;
+                        if(h.rail>.42f && h.margin>.08f && merit>rank){
+                            d=h;d.inferred=true;reliable=true;rank=merit;
+                        }
+                    }
+                }
             }
             lap(t.classify);
             float ratio=aspect(d.quad);
