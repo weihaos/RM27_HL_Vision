@@ -11,6 +11,7 @@
 #include <chrono>
 #ifdef RM27_VIDEO_POSE
 #include "pose_output.hpp"
+#include "body_output.hpp"
 #endif
 
 namespace fs=std::filesystem;
@@ -42,7 +43,7 @@ int main(int argc,char** argv) try {
     if(argc<3) {
         std::cerr<<"Usage: rm27_video input.mp4 frames.jsonl [--overlay path.mp4] [--team both|red|blue] [--bayer] [--stride N] [--threshold N] [--score N] [--margin N] [--rail N] [--threads N]"
 #ifdef RM27_VIDEO_POSE
-                 <<" [--pose calibration.yml [--primary-only]]"
+                 <<" [--pose calibration.yml [--primary-only | --body | --body-only] [--radius-m R]]"
 #endif
                  <<"\n";
         return 2;
@@ -57,18 +58,26 @@ int main(int argc,char** argv) try {
     std::optional<PoseSolver> solver;
     bool reference=false, primary_only=false;
     PrimarySelector selector;
+    bool body_enabled=false, body_only=false;
+    BodyConfig model;
+    std::optional<BodyTracker> tracker;
+    CameraModel camera;
+    double fps=0;
     std::vector<PoseResult> poses;
 #endif
     for(int i=3;i<argc;++i) {
         std::string a=argv[i];
         if(a=="--bayer"){raw=true;continue;}
 #ifdef RM27_VIDEO_POSE
+        if(a=="--body"){body_enabled=true;continue;}
+        if(a=="--body-only"){body_only=body_enabled=true;continue;}
         if(a=="--primary-only"){primary_only=true;continue;}
 #endif
         if(++i==argc) throw std::runtime_error("missing option value");
         std::string b=argv[i];
         if(a=="--overlay") overlay=b;
 #ifdef RM27_VIDEO_POSE
+        else if(a=="--radius-m"){model.initial_radius_m=std::stod(b);body_enabled=true;}
         else if(a=="--pose"){
             if(b.empty()) throw std::invalid_argument("missing pose calibration path");
             calibration=b;
@@ -96,7 +105,8 @@ int main(int argc,char** argv) try {
     if(same(argv[1],argv[2]) || (!overlay.empty() && (same(argv[1],overlay)||same(argv[2],overlay))))
         throw std::runtime_error("paths must be distinct");
 #ifdef RM27_VIDEO_POSE
-    if(primary_only && calibration.empty()) throw std::invalid_argument("--primary-only requires --pose");
+    if(primary_only && body_enabled) throw std::invalid_argument("choose one output mode");
+    if((primary_only || body_enabled) && calibration.empty()) throw std::invalid_argument("missing --pose");
     if(!calibration.empty()) {
         if(same(calibration,argv[2]) || (!overlay.empty() && same(calibration,overlay)))
             throw std::runtime_error("output paths must differ from calibration");
@@ -105,6 +115,14 @@ int main(int argc,char** argv) try {
             throw std::invalid_argument("pose calibration resolution does not match video");
         reference=cfg.reference_only;
         if(reference) std::cerr<<"Reference calibration only. Outputs are illustrative.\n";
+        if(body_enabled) {
+            if(!cfg.plates[0] && !cfg.plates[1] && !cfg.plates[2] && !cfg.plates[3])
+                throw std::invalid_argument("body tracking requires metric vehicle plate sizes");
+            camera=cfg.camera;
+            fps=cap.get(cv::CAP_PROP_FPS);
+            if(!(fps>0) || !std::isfinite(fps)) throw std::invalid_argument("invalid video frame rate");
+            tracker.emplace(model);
+        }
         solver.emplace(cfg);
     }
 #endif
@@ -126,19 +144,34 @@ int main(int argc,char** argv) try {
         out<<"{\"frame\":"<<frames<<",\"ms\":"<<ms;
 #ifdef RM27_VIDEO_POSE
         std::optional<PrimaryObservation> selected;
+        std::optional<BodyObservation> body;
         if(solver) {
             poses.clear();
             poses.reserve(ds.size());
             const auto begin=std::chrono::steady_clock::now();
             for(const auto& d:ds) poses.push_back(solver->solve(d,frame.size()));
             const auto solved=std::chrono::steady_clock::now();
-            selected=selector.select(ds,poses);
+            if (!body_only) selected=selector.select(ds,poses);
             const auto end=std::chrono::steady_clock::now();
             out<<",\"pose_ms\":"<<std::chrono::duration<double,std::milli>(solved-begin).count()
                <<",\"select_ms\":"<<std::chrono::duration<double,std::milli>(end-solved).count();
-            pose_io::primary(out,selected,ds,poses,reference);
+            if(!body_only) pose_io::primary(out,selected,ds,poses,reference);
+            if(tracker) {
+                const auto start=std::chrono::steady_clock::now();
+                body=tracker->update(frames/fps,ds,poses);
+                const auto finish=std::chrono::steady_clock::now();
+                out<<",\"time_s\":"<<frames/fps<<",\"body_ms\":"
+                   <<std::chrono::duration<double,std::milli>(finish-start).count();
+                body_io::write(out,body,tracker->state(),camera,reference);
+            }
         }
-        if(primary_only) {
+        if(body_only) {
+            if(body) {
+                if(!overlay.empty()) for(std::size_t i=0;i<body->count;++i)
+                    draw(frame,ds[body->indices[i]]);
+                ++count;
+            }
+        } else if(primary_only) {
             if(selected) {
                 if(!overlay.empty()) draw(frame,ds[selected->detection_index]);
                 ++count;
