@@ -63,3 +63,24 @@ class PrimaryExportTest(unittest.TestCase):
             self.assertNotIn(key,row)
         with self.assertRaises(ValueError):
             primary_reading(dict(frame=0,detections=[]),30,False)
+
+
+class BodyExportTest(unittest.TestCase):
+    def test_body_null_and_reference(self):
+        from pose_export import body_reading
+        item = dict(frame=5, time_s=.25, body_state='coasting', body=None)
+        lost = body_reading(item, True)
+        self.assertEqual((lost['valid'], lost['observations']), (0,0))
+        self.assertNotIn('yaw_deg',lost)
+        item.update(body_state='tracking', body=dict(track_id=2, team='blue', label='4',
+                    center_m=[.11,.08,2.9], velocity_m_s=[.3,0,0], indices=[0,1],
+                    yaw_deg=2.17, pitch_deg=-1.58, distance_m=2.903, omega_rad_s=-2.6,
+                    radius_m=.25, reference_only=True))
+        found = body_reading(item, True)
+        self.assertEqual((found['valid'],found['observations'],found['track_id']),(1,2,2))
+        self.assertEqual((found['x_m'],found['vx_m_s'],found['yaw_deg']),(.11,.3,2.17))
+        with self.assertRaises(ValueError):
+            body_reading(item, False)
+        item['body']['indices']=[]
+        with self.assertRaises(ValueError):
+            body_reading(item, True)

@@ -41,6 +41,20 @@ python3 benchmarks/analyze.py results/demo/matrix.csv
 
 视频工具逐帧输出 JSONL，参数有 `--team red|blue|both`、`--threads 2` 和 `--bayer`。最后一个选项从解码后的 BGR 采样生成模拟 RGGB，仅覆盖软件路径。基准默认每轮先预热 300 次，再计时 10000 次，共三轮。完整运行见 [benchmarks](benchmarks/README.md)。
 
+## 整车中心跟踪
+
+`--body` 适合固定相机下单台四板机器人的离线回放。它把同帧一块或两块装甲板关联到车体模型，每帧只导出一组**车身旋转中心**的 XYZ、距离、Pitch、Yaw 和角速度。无可靠观测时返回空值。若需要一块可见板的中心，继续使用下节的默认模式。两种角度代表不同的空间点。
+
+```bash
+python3 tools/pose_export.py data/red-3.mp4 dist/body-demo --body \
+  --pose configs/pose_rm27_photo_720.yml --credit GKD-RM-Lab \
+  --note '同济参考内参   /   四板等距模型   /   灯框尺寸估算'
+```
+
+输出为 `RM27-body.mp4`、`RM27-body.csv` 和 `body.jsonl`。默认半径先验 0.25 m 可用 `--radius-m` 修改。只导出数据可加 `--csv-only`。也可直接使用 `build-release/rm27_video input.mp4 out.jsonl --pose configs/local/camera.yml --body-only`。
+
+[整车接口、假设和实测结果](experiments/body.md) · [C++ 头文件](include/rm27/body.hpp) · [独立合成验收](results/body/holdout_pooled.json)
+
 ## 导出 XYZ、距离、Pitch 和 Yaw 演示视频
 
 使用上面的 Release 构建，准备一段本地恒定帧率视频。检测与位姿解算在 C++ 中逐帧执行。Python 导出 CSV 并绘制回放，需安装 NumPy、OpenCV、Pillow 9 以上、Noto Sans CJK 和 DejaVu 字体，以及带 libx264 的 FFmpeg。以下示例使用 [GKD-RM-Lab 的 red-3.mp4](https://github.com/GKD-RM-Lab/rm-armor27/blob/main/examples/red-3.mp4)，仅供检查输出格式与视频效果。实拍素材和衍生视频不随仓库分发。

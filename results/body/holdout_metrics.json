@@ -1,0 +1,557 @@
+{
+  "binary_sha256": "5073ff2164b1d05af20f4768ca73ba0d7a8c2889cdfa1f559d41e29ca5e33840",
+  "prediction_sha256": {
+    "A": "409be45bb6f71cdeeb0df6513daa3446e3005094195571576e63bb1887eaea81",
+    "B": "c93bbee3a6b248b9207727b963c38e159f43f4b616f3ada7e4106543ea6c318f"
+  },
+  "manifest_sha256": "7541ff19689e0eda46db5d42f02e32c98755bfd38a7fb73e44e61888bc2a5569",
+  "radius_override": false,
+  "cases": {
+    "A": {
+      "domain": "synthetic_holdout_only",
+      "fps": 48,
+      "radius_m": 0.21,
+      "seed": 20270314,
+      "case": "A",
+      "size_m": [
+        0.17,
+        0.15
+      ],
+      "calibration_sha256": "baf386ed9a618bceca523e82e16a448fd96258bed04eba99f4b6e55fc4a989bb",
+      "video_sha256": "e2ca93e441a29a130cbae3ad4bfe1f01ae8df90140f4bb39f113838c3e02bf2d",
+      "warmup_frames_per_scene": 24,
+      "overall": {
+        "frames": 624,
+        "visible": 589,
+        "output": 586,
+        "tracking": 582,
+        "coverage": 0.9949066213921901,
+        "tracking_coverage": 0.9881154499151104,
+        "visible_two": 535,
+        "multiple_measurements": 330,
+        "track_changes": 1,
+        "outputs_while_hidden": 0,
+        "stable_errors": {
+          "stable_count": 515,
+          "center_m": {
+            "mae": 0.022344199469194304,
+            "p50": 0.021528753440537576,
+            "p95": 0.029935159988597165,
+            "max": 0.03935668628821477
+          },
+          "distance_m": {
+            "mae": 0.020587936127494256,
+            "p50": 0.02032872861827162,
+            "p95": 0.027494797993432837,
+            "max": 0.03106745140794409
+          },
+          "yaw_deg": {
+            "mae": 0.11564154979536997,
+            "p50": 0.07986139109320334,
+            "p95": 0.36066601996878367,
+            "max": 0.6420876931596524
+          },
+          "pitch_deg": {
+            "mae": 0.00982796478009887,
+            "p50": 0.010756705841577396,
+            "p95": 0.018167204898289064,
+            "max": 0.020458144203900047
+          },
+          "omega_rad_s": {
+            "mae": 0.18809539383009857,
+            "p50": 0.1530360415607639,
+            "p95": 0.47023148723438035,
+            "max": 0.8576819992900413
+          },
+          "radius_m": {
+            "mae": 0.0019178058252427104,
+            "p50": 0.001920000000000005,
+            "p95": 0.002229999999999982,
+            "max": 0.0022999999999999965
+          }
+        }
+      },
+      "scenes": {
+        "sweep": {
+          "frames": 192,
+          "visible": 192,
+          "output": 192,
+          "tracking": 190,
+          "coverage": 1.0,
+          "tracking_coverage": 0.9895833333333334,
+          "visible_two": 181,
+          "multiple_measurements": 114,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 168,
+            "center_m": {
+              "mae": 0.02082801581484342,
+              "p50": 0.019815284568437334,
+              "p95": 0.029751299535753534,
+              "max": 0.031245566378840024
+            },
+            "distance_m": {
+              "mae": 0.0198323919208369,
+              "p50": 0.019048782116035223,
+              "p95": 0.029538606532200088,
+              "max": 0.03106745140794409
+            },
+            "yaw_deg": {
+              "mae": 0.0770411690846221,
+              "p50": 0.0616130468450109,
+              "p95": 0.188436104631856,
+              "max": 0.30701880688184247
+            },
+            "pitch_deg": {
+              "mae": 0.009152763741472772,
+              "p50": 0.010636349894206365,
+              "p95": 0.01571427633730913,
+              "max": 0.016654320827377944
+            },
+            "omega_rad_s": {
+              "mae": 0.06695440813263945,
+              "p50": 0.05442503512707786,
+              "p95": 0.17889302092264805,
+              "max": 0.3387867097791051
+            },
+            "radius_m": {
+              "mae": 0.0019110119047618978,
+              "p50": 0.0018600000000000005,
+              "p95": 0.002286499999999993,
+              "max": 0.0022999999999999965
+            }
+          }
+        },
+        "short_gap": {
+          "frames": 3,
+          "visible": 0,
+          "output": 0,
+          "tracking": 0,
+          "coverage": null,
+          "tracking_coverage": null,
+          "visible_two": 0,
+          "multiple_measurements": 0,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 0
+          }
+        },
+        "short_return": {
+          "frames": 189,
+          "visible": 189,
+          "output": 188,
+          "tracking": 188,
+          "coverage": 0.9947089947089947,
+          "tracking_coverage": 0.9947089947089947,
+          "visible_two": 159,
+          "multiple_measurements": 86,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 165,
+            "center_m": {
+              "mae": 0.0235787451941634,
+              "p50": 0.02323189466151172,
+              "p95": 0.03621919224452305,
+              "max": 0.03935668628821477
+            },
+            "distance_m": {
+              "mae": 0.020654839158399795,
+              "p50": 0.020131249794225425,
+              "p95": 0.025196191914831533,
+              "max": 0.027041942648269313
+            },
+            "yaw_deg": {
+              "mae": 0.17627854663573103,
+              "p50": 0.10512513277942048,
+              "p95": 0.5622686777538428,
+              "max": 0.6420876931596524
+            },
+            "pitch_deg": {
+              "mae": 0.011345391785406323,
+              "p50": 0.013087831300462465,
+              "p95": 0.0197932048326221,
+              "max": 0.020458144203900047
+            },
+            "omega_rad_s": {
+              "mae": 0.22733650076360595,
+              "p50": 0.2368580269657623,
+              "p95": 0.42529592979137765,
+              "max": 0.5334221287982552
+            },
+            "radius_m": {
+              "mae": 0.0018368484848484761,
+              "p50": 0.0017599999999999838,
+              "p95": 0.002229999999999982,
+              "max": 0.002239999999999992
+            }
+          }
+        },
+        "long_gap": {
+          "frames": 32,
+          "visible": 0,
+          "output": 0,
+          "tracking": 0,
+          "coverage": null,
+          "tracking_coverage": null,
+          "visible_two": 0,
+          "multiple_measurements": 0,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 0
+          }
+        },
+        "long_return": {
+          "frames": 208,
+          "visible": 208,
+          "output": 206,
+          "tracking": 204,
+          "coverage": 0.9903846153846154,
+          "tracking_coverage": 0.9807692307692307,
+          "visible_two": 195,
+          "multiple_measurements": 130,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 182,
+            "center_m": {
+              "mae": 0.022624522597276986,
+              "p50": 0.02170384427592164,
+              "p95": 0.029322429187559597,
+              "max": 0.03328507800516102
+            },
+            "distance_m": {
+              "mae": 0.021224707702324052,
+              "p50": 0.020829959531536657,
+              "p95": 0.028382969132250177,
+              "max": 0.030059399071601156
+            },
+            "yaw_deg": {
+              "mae": 0.09629956892034838,
+              "p50": 0.0721541391995828,
+              "p95": 0.2741894286679652,
+              "max": 0.4447138995093667
+            },
+            "pitch_deg": {
+              "mae": 0.009075537959293683,
+              "p50": 0.010060606790333493,
+              "p95": 0.01451517386414729,
+              "max": 0.01606513499884521
+            },
+            "omega_rad_s": {
+              "mae": 0.26434211335287017,
+              "p50": 0.25998221646704023,
+              "p95": 0.5644224412280288,
+              "max": 0.8576819992900413
+            },
+            "radius_m": {
+              "mae": 0.001997472527472519,
+              "p50": 0.0019699999999999995,
+              "p95": 0.0022199999999999998,
+              "max": 0.002239999999999992
+            }
+          }
+        }
+      },
+      "gaps": {
+        "short_gap": {
+          "first_hidden_frame": 192,
+          "hidden_frames": 3,
+          "before_id": 1,
+          "before_frame": 191,
+          "after_id": 1,
+          "same_id": true,
+          "frames_to_first_output": 0,
+          "frames_to_tracking": 0
+        },
+        "long_gap": {
+          "first_hidden_frame": 384,
+          "hidden_frames": 32,
+          "before_id": 1,
+          "before_frame": 383,
+          "after_id": 2,
+          "same_id": false,
+          "frames_to_first_output": 0,
+          "frames_to_tracking": 2
+        }
+      },
+      "stable_eligible": 517
+    },
+    "B": {
+      "domain": "synthetic_holdout_only",
+      "fps": 90,
+      "radius_m": 0.3,
+      "seed": 20270926,
+      "case": "B",
+      "size_m": [
+        0.17,
+        0.15
+      ],
+      "calibration_sha256": "baf386ed9a618bceca523e82e16a448fd96258bed04eba99f4b6e55fc4a989bb",
+      "video_sha256": "e18252d98e3a3214378fefd053185c86f3a36ec952295453d9d8ed1239226885",
+      "warmup_frames_per_scene": 45,
+      "overall": {
+        "frames": 1170,
+        "visible": 1107,
+        "output": 1100,
+        "tracking": 1096,
+        "coverage": 0.993676603432701,
+        "tracking_coverage": 0.990063233965673,
+        "visible_two": 995,
+        "multiple_measurements": 590,
+        "track_changes": 1,
+        "outputs_while_hidden": 0,
+        "stable_errors": {
+          "stable_count": 965,
+          "center_m": {
+            "mae": 0.0250878644141878,
+            "p50": 0.024879794650299172,
+            "p95": 0.036026356571366075,
+            "max": 0.053268627222096514
+          },
+          "distance_m": {
+            "mae": 0.021792387828223982,
+            "p50": 0.02266639190061781,
+            "p95": 0.028437442092347887,
+            "max": 0.031884479483786254
+          },
+          "yaw_deg": {
+            "mae": 0.1621014161808014,
+            "p50": 0.11789711824050642,
+            "p95": 0.4942872636765343,
+            "max": 0.740365138780902
+          },
+          "pitch_deg": {
+            "mae": 0.01238751439810045,
+            "p50": 0.013736932024471599,
+            "p95": 0.019950080144842737,
+            "max": 0.021820698956610762
+          },
+          "omega_rad_s": {
+            "mae": 0.2028175722570389,
+            "p50": 0.18145137146526524,
+            "p95": 0.43356836622726364,
+            "max": 1.4694155659233479
+          },
+          "radius_m": {
+            "mae": 0.002993699481865275,
+            "p50": 0.0028799999999999937,
+            "p95": 0.0042200000000000015,
+            "max": 0.0048499999999999654
+          }
+        }
+      },
+      "scenes": {
+        "sweep": {
+          "frames": 360,
+          "visible": 360,
+          "output": 355,
+          "tracking": 353,
+          "coverage": 0.9861111111111112,
+          "tracking_coverage": 0.9805555555555555,
+          "visible_two": 338,
+          "multiple_measurements": 215,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 310,
+            "center_m": {
+              "mae": 0.02624077097900978,
+              "p50": 0.025823257514239632,
+              "p95": 0.03325146560131524,
+              "max": 0.03890520179914564
+            },
+            "distance_m": {
+              "mae": 0.023039407857242,
+              "p50": 0.023634777209493363,
+              "p95": 0.030603241583127615,
+              "max": 0.031884479483786254
+            },
+            "yaw_deg": {
+              "mae": 0.16082412178285055,
+              "p50": 0.12846402867191387,
+              "p95": 0.4381842658271268,
+              "max": 0.5005619056915975
+            },
+            "pitch_deg": {
+              "mae": 0.012108775401170587,
+              "p50": 0.013801150813207475,
+              "p95": 0.01841296598178922,
+              "max": 0.018900010802984105
+            },
+            "omega_rad_s": {
+              "mae": 0.24456768925820307,
+              "p50": 0.2704143613595622,
+              "p95": 0.462870561892045,
+              "max": 0.965759099388801
+            },
+            "radius_m": {
+              "mae": 0.003761677419354828,
+              "p50": 0.003589999999999982,
+              "p95": 0.004840000000000011,
+              "max": 0.0048499999999999654
+            }
+          }
+        },
+        "short_gap": {
+          "frames": 3,
+          "visible": 0,
+          "output": 0,
+          "tracking": 0,
+          "coverage": null,
+          "tracking_coverage": null,
+          "visible_two": 0,
+          "multiple_measurements": 0,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 0
+          }
+        },
+        "short_return": {
+          "frames": 357,
+          "visible": 357,
+          "output": 356,
+          "tracking": 356,
+          "coverage": 0.9971988795518207,
+          "tracking_coverage": 0.9971988795518207,
+          "visible_two": 325,
+          "multiple_measurements": 227,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 311,
+            "center_m": {
+              "mae": 0.02218544639514605,
+              "p50": 0.023029568627204695,
+              "p95": 0.026103168854974552,
+              "max": 0.028735934269909034
+            },
+            "distance_m": {
+              "mae": 0.020492214814496718,
+              "p50": 0.020808208794717675,
+              "p95": 0.02567882401924071,
+              "max": 0.02589652628779504
+            },
+            "yaw_deg": {
+              "mae": 0.1129702435567726,
+              "p50": 0.08863382956673149,
+              "p95": 0.33796483326007376,
+              "max": 0.4109823290270356
+            },
+            "pitch_deg": {
+              "mae": 0.012978894908337492,
+              "p50": 0.013396316609290082,
+              "p95": 0.02018752966886117,
+              "max": 0.021820698956610762
+            },
+            "omega_rad_s": {
+              "mae": 0.19294374273380258,
+              "p50": 0.17549554334278827,
+              "p95": 0.4210386341878323,
+              "max": 0.5258600049563991
+            },
+            "radius_m": {
+              "mae": 0.002777138263665587,
+              "p50": 0.002840000000000009,
+              "p95": 0.0033199999999999896,
+              "max": 0.003459999999999963
+            }
+          }
+        },
+        "long_gap": {
+          "frames": 60,
+          "visible": 0,
+          "output": 0,
+          "tracking": 0,
+          "coverage": null,
+          "tracking_coverage": null,
+          "visible_two": 0,
+          "multiple_measurements": 0,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 0
+          }
+        },
+        "long_return": {
+          "frames": 390,
+          "visible": 390,
+          "output": 389,
+          "tracking": 387,
+          "coverage": 0.9974358974358974,
+          "tracking_coverage": 0.9923076923076923,
+          "visible_two": 332,
+          "multiple_measurements": 148,
+          "track_changes": 0,
+          "outputs_while_hidden": 0,
+          "stable_errors": {
+            "stable_count": 344,
+            "center_m": {
+              "mae": 0.026672896300313307,
+              "p50": 0.025315348144524925,
+              "p95": 0.04024455641914542,
+              "max": 0.053268627222096514
+            },
+            "distance_m": {
+              "mae": 0.0218440668929728,
+              "p50": 0.022985907506444914,
+              "p95": 0.026237813284902087,
+              "max": 0.026930757352480406
+            },
+            "yaw_deg": {
+              "mae": 0.2076704741733529,
+              "p50": 0.1397912401402266,
+              "p95": 0.6347868060535715,
+              "max": 0.740365138780902
+            },
+            "pitch_deg": {
+              "mae": 0.012104054370090387,
+              "p50": 0.013791418669055672,
+              "p95": 0.020065386885277522,
+              "max": 0.021014100202391306
+            },
+            "omega_rad_s": {
+              "mae": 0.1741205510691482,
+              "p50": 0.12057633659780187,
+              "p95": 0.3656901491164879,
+              "max": 1.4694155659233479
+            },
+            "radius_m": {
+              "mae": 0.002497412790697664,
+              "p50": 0.0024049999999999905,
+              "p95": 0.0030769999999999765,
+              "max": 0.004149999999999987
+            }
+          }
+        }
+      },
+      "gaps": {
+        "short_gap": {
+          "first_hidden_frame": 360,
+          "hidden_frames": 3,
+          "before_id": 1,
+          "before_frame": 358,
+          "after_id": 1,
+          "same_id": true,
+          "frames_to_first_output": 0,
+          "frames_to_tracking": 0
+        },
+        "long_gap": {
+          "first_hidden_frame": 720,
+          "hidden_frames": 60,
+          "before_id": 1,
+          "before_frame": 719,
+          "after_id": 2,
+          "same_id": false,
+          "frames_to_first_output": 0,
+          "frames_to_tracking": 2
+        }
+      },
+      "stable_eligible": 972
+    }
+  }
+}

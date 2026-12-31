@@ -49,6 +49,10 @@ void inspect(const cv::Mat& bgr, rm27::Detector& detector,
 
 调用 [PrimarySelector](../include/rm27/primary.hpp) 从同帧各块板中选一块，或在 `rm27_video` 使用 `--pose 相机.yml --primary-only`。此时 JSONL 只含帧号、分段耗时和 `primary`。有观测时同时读取其 `pitch_deg` 与 `yaw_deg`，无有效观测时 `primary` 为 null。去掉 `--primary-only` 可同时查看全部板的解算记录。见[调用示例与单板输出回放](../experiments/primary.md)。
 
+## 整车中心模式
+
+若希望旋转时输出四块板所在圆环中心的方向，使用 [BodyTracker](../experiments/body.md)。C++ 命令行的 `--body-only` 只导出 `body`。诊断模式 `--body` 保留 `primary` 和逐板记录。`primary` 表示单块板中心，`body` 表示装甲板所在高度的旋转中心。
+
 ## 输出约定
 
 相机原点为光心，+X 向右，+Y 向下，+Z 向前。距离为三维欧氏范数，光轴深度为 Z。yaw 向右为正，pitch 向上为正，单位为度。板坐标以灯框中心为原点，正视时 +X 向右，+Y 向下，+Z 进入板面。

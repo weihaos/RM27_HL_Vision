@@ -1,11 +1,4 @@
 """Render frame-aligned chassis model estimates. No detection, interpolation or tracking."""
-import argparse
-from fractions import Fraction
-import json
-from pathlib import Path
-import subprocess
-import tempfile
-
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw
@@ -116,7 +109,7 @@ class BodyCanvas(Canvas):
         draw.rectangle((414, 826, 548, 882), fill=BG)
         put(self.base, 430, 851, '中心视线角', 20, WHITE, 'title')
 
-    def render(self, bgr, frame):
+    def render(self, bgr, frame, rows=None):
         im = self.base.copy()
         rgb = cv.cvtColor(bgr, cv.COLOR_BGR2RGB)
         h, w = rgb.shape[:2]
@@ -128,7 +121,7 @@ class BodyCanvas(Canvas):
         if body is not None:
             detections = frame['detections']
             indices = body['indices']
-            if any(not 0 <= i < len(detections) for i in indices):
+            if not indices or any(not 0 <= i < len(detections) for i in indices):
                 raise ValueError(f"bad association index at frame {frame['frame']}")
             quads = [np.asarray(detections[i]['quad'], dtype=float) for i in indices]
             center = np.asarray(body['center_px'], dtype=float)
@@ -150,56 +143,3 @@ class BodyCanvas(Canvas):
         ImageDraw.Draw(im).rectangle((0, 893, max(0, round(1600*(n+1)/self.total)-1), 899),
                                      fill=MINT)
         return im
-
-
-def export(args):
-    if args.output.exists() and any(args.output.samefile(p) for p in (args.source, args.frames)):
-        raise ValueError('output cannot replace the source video or frame data')
-    with args.frames.open() as stream:
-        total = sum(1 for _ in stream)
-    if not total:
-        raise ValueError('empty frame data')
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    src = cv.VideoCapture(str(args.source))
-    try:
-        fps = src.get(cv.CAP_PROP_FPS)
-        if not src.isOpened() or not fps > 0:
-            raise ValueError('cannot determine input frame rate')
-        canvas = BodyCanvas(fps, total, args.note, args.credit)
-        with tempfile.TemporaryDirectory(dir=args.output.parent) as tmp:
-            dest = Path(tmp)/'replay.mp4'
-            cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                   '-s', '1600x900', '-r', str(Fraction(fps).limit_denominator(100000)),
-                   '-i', 'pipe:0', '-an', '-c:v', 'libx264', '-preset', 'veryfast',
-                   '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dest]
-            with subprocess.Popen(cmd, stdin=subprocess.PIPE) as enc, args.frames.open() as stream:
-                for n, line in enumerate(stream):
-                    item = json.loads(line)
-                    if item['frame'] != n:
-                        raise ValueError(f'nonconsecutive frame at {n}')
-                    ok, bgr = src.read()
-                    if not ok:
-                        raise ValueError(f'could not decode frame {n}')
-                    enc.stdin.write(canvas.render(bgr, item).tobytes())
-                if src.grab():
-                    raise ValueError('more video frames than JSON records')
-            if enc.returncode:
-                raise RuntimeError(f'ffmpeg failed with exit code {enc.returncode}')
-            dest.replace(args.output)
-    finally:
-        src.release()
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('source', type=Path, help='input video')
-    parser.add_argument('frames', type=Path, help='frame-aligned JSONL containing body estimates')
-    parser.add_argument('output', type=Path, help='1600x900 H.264 output')
-    parser.add_argument('--note', default='', help='calibration or model note')
-    parser.add_argument('--credit', default='', help='name of the source')
-    cv.setNumThreads(1)
-    export(parser.parse_args())
-
-
-if __name__ == '__main__':
-    main()

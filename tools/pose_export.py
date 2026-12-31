@@ -1,4 +1,4 @@
-"""Run the C++ solver once, then export per-board data and a silent H.264 replay."""
+"""Run the C++ solver once, then export a plate or vehicle estimate and a silent H.264 replay."""
 import argparse
 import csv
 from contextlib import ExitStack
@@ -65,9 +65,35 @@ def primary_reading(item, fps, reference):
     return row
 
 
+BODY_FIELDS = ('valid', 'frame', 'time_s', 'track_id', 'team', 'label', 'state',
+               'reference_only', 'observations', 'x_m', 'y_m', 'z_m', 'distance_m',
+               'pitch_deg', 'yaw_deg', 'omega_rad_s', 'radius_m', 'vx_m_s', 'vy_m_s', 'vz_m_s')
+
+
+def body_reading(item, reference):
+    b = item['body']
+    row = dict(frame=item['frame'], time_s=item['time_s'], state=item['body_state'],
+               valid=int(b is not None), reference_only=int(reference), observations=0)
+    if b is None:
+        return row
+    if not b['indices'] or b['reference_only'] != reference:
+        raise ValueError('inconsistent body observation')
+    row.update(zip(('x_m','y_m','z_m'), b['center_m']))
+    row.update(zip(('vx_m_s','vy_m_s','vz_m_s'), b['velocity_m_s']))
+    row['observations'] = len(b['indices'])
+    for k in ('track_id','team','label','distance_m','pitch_deg','yaw_deg','omega_rad_s','radius_m'):
+        row[k] = b[k]
+    return row
+
+
 def convert(args, work):
     raw = work/'predictions.jsonl'
-    subprocess.run([args.exe, args.source, raw, '--pose', args.pose, '--team', args.team], check=True)
+    cmd = [args.exe, args.source, raw, '--pose', args.pose, '--team', args.team]
+    if args.body:
+        cmd.append('--body')
+        if args.radius_m is not None:
+            cmd.extend(['--radius-m', str(args.radius_m)])
+    subprocess.run(cmd, check=True)
     src = cv.VideoCapture(str(args.source))
     fps = src.get(cv.CAP_PROP_FPS)
     if not src.isOpened() or not fps > 0:
@@ -75,15 +101,20 @@ def convert(args, work):
     with raw.open() as stream:
         total = sum(1 for _ in stream)
     single = not args.all_boards
-    stem = 'RM27-primary' if single else 'RM27-pose'
-    outputs = [work/'primary.jsonl' if single else raw, work/(stem+'.csv')]
+    mode = 'body' if args.body else 'primary' if single else 'pose'
+    stem = 'RM27-'+mode
+    outputs = [work/(mode+'.jsonl') if single else raw, work/(stem+'.csv')]
     cfg = cv.FileStorage(str(args.pose), cv.FILE_STORAGE_READ)
     reference = bool(cfg.getNode("reference_only").real())
     cfg.release()
     enc = None
     if not args.csv_only:
-        from pose_canvas import Canvas
-        canvas = Canvas(fps, total, reference, args.note, args.credit, primary=single)
+        if args.body:
+            from body_canvas import BodyCanvas
+            canvas = BodyCanvas(fps, total, args.note, args.credit)
+        else:
+            from pose_canvas import Canvas
+            canvas = Canvas(fps, total, reference, args.note, args.credit, primary=single)
         outputs.append(work/(stem+'.mp4'))
         enc = subprocess.Popen([
             'ffmpeg', '-v', 'error', '-nostdin', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
@@ -95,19 +126,22 @@ def convert(args, work):
             stream = files.enter_context(raw.open())
             stream_out = files.enter_context(outputs[1].open('w', newline=''))
             if single:
-                primary = files.enter_context(outputs[0].open('w'))
-            table = csv.DictWriter(stream_out, fieldnames=PRIMARY_FIELDS if single else FIELDS)
+                summary_out = files.enter_context(outputs[0].open('w'))
+            columns = BODY_FIELDS if args.body else PRIMARY_FIELDS if single else FIELDS
+            table = csv.DictWriter(stream_out, fieldnames=columns)
             table.writeheader()
             for idx, line in enumerate(stream):
                 item = json.loads(line)
                 if item['frame'] != idx:
                     raise ValueError(f'nonconsecutive detector frame {idx}')
                 if single:
-                    row = primary_reading(item, fps, reference)
+                    row = body_reading(item, reference) if args.body else primary_reading(item, fps, reference)
                     table.writerow(row)
                     rows = [row] if row['valid'] else []
                     summary = {k: v for k, v in item.items() if k != 'detections'}
-                    primary.write(json.dumps(summary, separators=(',', ':'))+'\n')
+                    if args.body:
+                        summary.pop('primary')
+                    summary_out.write(json.dumps(summary, separators=(',', ':'))+'\n')
                 else:
                     rows = list(readings(item, fps))
                     table.writerows(rows)
@@ -137,14 +171,20 @@ def main():
     ap.add_argument('output', type=Path, help='destination directory')
     ap.add_argument('--exe', type=Path, default=Path('build-release/rm27_video'))
     ap.add_argument('--pose', type=Path, required=True)
-    ap.add_argument('--all-boards', action='store_true', help='diagnostic CSV and A/B display')
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--body', action='store_true', help='estimate the center of a four-panel vehicle')
+    ap.add_argument('--radius-m', type=float, help='initial panel ring radius in metres for --body')
+    modes.add_argument('--all-boards', action='store_true', help='diagnostic CSV and A/B display')
     ap.add_argument('--team', choices=('red','blue','both'), default='both')
     ap.add_argument('--note', default='', help='short calibration note for the video')
     ap.add_argument('--credit', default='', help='video source name')
     ap.add_argument('--csv-only', action='store_true', help='export JSONL and CSV without rendering')
     args = ap.parse_args()
+    if args.radius_m is not None and not args.body:
+        ap.error('--radius-m requires --body')
     args.output.mkdir(parents=True, exist_ok=True)
     for name in ['RM27-pose.mp4', 'RM27-pose.csv', 'predictions.jsonl',
+                 'RM27-body.mp4', 'RM27-body.csv', 'body.jsonl',
                  'RM27-primary.mp4', 'RM27-primary.csv', 'primary.jsonl']:
         dest = args.output/name
         if dest.exists() and any(dest.samefile(src) for src in (args.source, args.pose, args.exe)):

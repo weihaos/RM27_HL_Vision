@@ -60,4 +60,4 @@ build-release/rm27_video data/red-3.mp4 dist/check/one.jsonl --pose configs/pose
 
 [同济 2025 Tracker](https://github.com/TongjiSuperPower/sp_vision_25/blob/bd9f5e798fa3c6dd3b483ae6627796afb41c608d/tasks/auto_aim/tracker.cpp#L180-L293)管理跟踪状态并用多块板更新一个目标。[Target](https://github.com/TongjiSuperPower/sp_vision_25/blob/bd9f5e798fa3c6dd3b483ae6627796afb41c608d/tasks/auto_aim/target.cpp#L138-L238)进行板位关联和整车状态估计。[2027 教程的仿真示例](https://github.com/TongjiSuperPower/sp_vision_tutorial_27/blob/90eb514368acb7f7fd12454c5aba60d427f67e7c/lecture5/sim/scene.py#L61-L81)借助仿真已知几何选择观测，实拍没有这些先验。
 
-当前独立视觉库尚未实现持续的整车身份、短时遮挡重关联、车体中心及角速度估计。下一步优先使用实际相机的 K、D 和发光边中心距做距离与角度真值验证。若以车体为参考系，还需相机安装外参和图像与姿态时间对齐。应在多车交叉、遮挡及变速旋转的独立录像中评估身份切换和恢复时间。
+单板选择器的职责限于当前可见板。后续[整车级实验](body.md)另行实现短时遮挡重关联、车体中心及角速度估计。下一步优先使用实际相机的 K、D 和发光边中心距做距离与角度真值验证。若以车体为参考系，还需相机安装外参和图像与姿态时间对齐。应在多车交叉、遮挡及变速旋转的独立录像中评估身份切换和恢复时间。

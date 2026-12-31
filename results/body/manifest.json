@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "configs/pose_synthetic.yml": "baf386ed9a618bceca523e82e16a448fd96258bed04eba99f4b6e55fc4a989bb",
+    "configs/patterns.json": "5e51c4a476899278d88416a4f0ace9bdaf1c1bde530b9d704be457712fbedd95",
+    "tools/body_holdout.py": "5f9a8de1a7f120e264028e7363d5af2bf6c1f29fdcfdc2c3dd0166a5bbaa3939",
+    "tools/body_synth.py": "dd3fb55d9683e12f3d1041e157db055f684ecdcc7e781e5c15a7d7f97c977d98",
+    "tools/synthetic_stress.py": "1ca815e45744a9f87387b34ed8c53deb4d3110f13e38f7783d75aebe59d03d2e"
+  },
+  "files": {
+    "A.avi": "e2ca93e441a29a130cbae3ad4bfe1f01ae8df90140f4bb39f113838c3e02bf2d",
+    "A.json": "2e3ae1aa7811423dcfce7d5727a82d2dafba30e9b76a9a685794a2f5d03d72bb",
+    "A.csv": "aba35d0941be97cff914a747efbc3657963664d3d22ac71df774a3ad71deadcc",
+    "B.avi": "e18252d98e3a3214378fefd053185c86f3a36ec952295453d9d8ed1239226885",
+    "B.json": "b777c518e85793224134f4121d314d50d6a36b047db50a717834cccf9d797c79",
+    "B.csv": "236ea9c57ac993c715937226bd0098b6aebd755a0554ecc8a5ea99aacdc0e22a"
+  }
+}
