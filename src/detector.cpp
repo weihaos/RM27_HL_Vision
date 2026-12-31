@@ -71,7 +71,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             int w=std::min(src.cols,(b.x+b.width)*step+6)-x,h=std::min(src.rows,(b.y+b.height)*step+6)-y;
             cv::Rect crop{x,y,raw?w&~1:w,raw?h&~1:h};
             cv::Mat patch=src(crop);
-            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerRGGB2BGR); patch=m.bgr; }
+            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR); patch=m.bgr; }
             m.signal.create(patch.size(),CV_8U);
             for(int row=0;row<patch.rows;++row){
                 auto s=patch.ptr(row),o=m.signal.ptr(row);
