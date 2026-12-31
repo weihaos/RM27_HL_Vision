@@ -1,0 +1,170 @@
+[
+  {
+    "stem": "04_5m_R1",
+    "total": 2920,
+    "frames": [
+      168,
+      458,
+      748,
+      1037,
+      1327,
+      1616,
+      1906,
+      2196,
+      2485,
+      2775
+    ],
+    "sha256": "87b0361f7d7134fed25cd8f2f82c4fe94359aabcd68f90a1d6bec17d3c3aaa03",
+    "source_sha256": "1c6b7852716b3c3e25e82db8aea57d3bc155cf1f18e53b40e6ed8713de9538c1",
+    "labels_sha256": "242dc73176eb858f521103221037ede21cd6a09bd6a8dc1d8ad463002f173741",
+    "boards": 14,
+    "uncertain": 5
+  },
+  {
+    "stem": "18_5m_B4",
+    "total": 2665,
+    "frames": [
+      156,
+      420,
+      684,
+      948,
+      1212,
+      1476,
+      1740,
+      2004,
+      2268,
+      2532
+    ],
+    "sha256": "e7a0be472e22c2bd1565f7924542140addbcfc6123499a184a311f47a6dacb86",
+    "source_sha256": "ad0c60c9bc1e5cff2f7333aed1105b912e1469e3063c32a46e5b1ccc806e9cfd",
+    "labels_sha256": "d8c75205fedbfcfe1872958ede137d7c4c615a685007c5604f4158592e2d6d99",
+    "boards": 12,
+    "uncertain": 6
+  },
+  {
+    "stem": "36_2m_B3",
+    "total": 3050,
+    "frames": [
+      175,
+      477,
+      780,
+      1083,
+      1385,
+      1688,
+      1990,
+      2293,
+      2596,
+      2898
+    ],
+    "sha256": "9a827cde6d30541cbb3664725f48def999e998f047350002bf6fd64946e2c08f",
+    "source_sha256": "f07279b773a00989e7a8f56d71bba5448b9127a7be43b0e3ec6e6f5150871166",
+    "labels_sha256": "a2b1d57a926c6aa68594c72ed4ef692e82f619eabfa1ddb6c95999873fe4092e",
+    "boards": 17,
+    "uncertain": 2
+  },
+  {
+    "stem": "40_2m_B7",
+    "total": 3106,
+    "frames": [
+      178,
+      486,
+      794,
+      1102,
+      1410,
+      1719,
+      2027,
+      2335,
+      2643,
+      2951
+    ],
+    "sha256": "c574c8dc6f0b093366756619338a49be4a2784a63bade53adfde6b0b6bbec4ad",
+    "source_sha256": "79511d83db73d7513b455e2530e363c0f2087ef900f6c8fe7f79d65312f36fd6",
+    "labels_sha256": "6f2f721a7ecf3d6c921fb7e11c0609f2047fe62a09c89a7ec35be39368310cdb",
+    "boards": 19,
+    "uncertain": 1
+  },
+  {
+    "stem": "49_3m_R3",
+    "total": 1533,
+    "frames": [
+      99,
+      250,
+      401,
+      552,
+      703,
+      853,
+      1004,
+      1155,
+      1306,
+      1457
+    ],
+    "sha256": "8fae2cd0b44e7b446ae12535a831c7590f01ba294622fbba9056371b8c4cea3a",
+    "source_sha256": "477cf673e306856b8543652e0492236527603f1cf08d4a4d445093c8a285855c",
+    "labels_sha256": "8c14ae9e20e65010c4da080321fb53c095de09b7dd27141f3943257ccb4b19c9",
+    "boards": 18,
+    "uncertain": 1
+  },
+  {
+    "stem": "51_3m_R4",
+    "total": 1394,
+    "frames": [
+      92,
+      229,
+      366,
+      503,
+      640,
+      777,
+      914,
+      1051,
+      1188,
+      1325
+    ],
+    "sha256": "f70c4f08ec0501f007002daa9bae1f6e44506500b065a12273d7983bedcdba22",
+    "source_sha256": "d217779a5532428247dc57ac7007c6707b5495f12f0a2f425d42469c3ac6bec4",
+    "labels_sha256": "87a85c223079c6ff72546d00759446d4b05993cc56e7af117964f7e2f3357a35",
+    "boards": 19,
+    "uncertain": 0
+  },
+  {
+    "stem": "55_3m_R7",
+    "total": 2247,
+    "frames": [
+      135,
+      357,
+      579,
+      802,
+      1024,
+      1246,
+      1468,
+      1691,
+      1913,
+      2135
+    ],
+    "sha256": "9f1c31ee1015cb9a68033bde9fa4cf6bcf15f49008174a9e4ea83751df2bf14b",
+    "source_sha256": "0bc5d9ace662f0338b4ebb31ebc896f4ee3836f403694310b05d111660636309",
+    "labels_sha256": "e5d4d87c423cf34cb7f5770853da7863c0abaa8dcfba8a3b6d01ea61857ea8cf",
+    "boards": 17,
+    "uncertain": 3
+  },
+  {
+    "stem": "59_3m_B1",
+    "total": 2563,
+    "frames": [
+      150,
+      404,
+      658,
+      912,
+      1166,
+      1420,
+      1674,
+      1928,
+      2182,
+      2436
+    ],
+    "sha256": "7f483880b3f6b47455ab0bac663c64a9bee015de34b882c657b750caded894df",
+    "source_sha256": "e69f5cbd8c09712e10cfc3159d2c5912b09806db53f83d90ebad360fbc8a3d7f",
+    "labels_sha256": "2d15a6238a5039bf10112ec227f955b46fc7fd268f0813d685d76fedbc38171a",
+    "boards": 17,
+    "uncertain": 3
+  }
+]
