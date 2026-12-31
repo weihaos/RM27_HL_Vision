@@ -2,7 +2,9 @@
 
 面向 RoboMaster 2027 点阵装甲板的独立 C++17 库。CPU 单帧检测，可读入 BGR8 和 BayerRG8，支持红蓝双检、单色和指定 ROI。没有神经网络、依赖上一帧的判定、串口或执行机构代码。此目录与原 Python 工程分离。
 
-**验收结论**　本机检测耗时达标。实拍逐板召回、泛化分类率和 0.5 px 角点目标尚未全部通过。发布版采用 E20 的 BGR 角点定位和 E17 的 Bayer 前端，算法冻结于 `rm27-frozen-release`，完整交付标签为 `v1.0.0`。
+**相机坐标系位姿**　1.1 开发版增加 [RM27::pose 接口](reports/pose.md) 及 [单独测试](experiments/pose.md)。传入匹配的针孔标定，可取得中心视线 yaw 和 pitch。再给出发光框的中心线间距，可得到三维位置、距离、旋转矩阵和双解警告。同济示例参数仅供参考。
+
+**检测器验收结论**　本机检测耗时达标。实拍逐板召回、泛化分类率和 0.5 px 角点目标尚未全部通过。发布版采用 E20 的 BGR 角点定位和 E17 的 Bayer 前端，算法冻结于 `rm27-frozen-release`，完整交付标签为 `v1.0.0`。
 
 - [最终报告](reports/final.md) · [逐项耗时](reports/release-timing.md) · [独立验收](reports/independent.md) · [补测](reports/supplement.md)
 - [每轮实验](experiments/README.md) · [结构迭代](experiments/iterations.md) · [完整复现](reports/reproduce.md) · [数据与标注](reports/data.md) · [纯库测试](reports/ops_final.md)
@@ -11,7 +13,7 @@
 
 ## 编译与运行
 
-需要 CMake 3.16+、C++17 和 OpenCV 4。纯库只链接 core、imgproc。视频与基准工具另需 videoio、imgcodecs。评估脚本使用 Python 3、NumPy、cv2，数据准备还需要 FFmpeg 和 ffprobe。算法运行时无需 Python、配置文件或模型。
+需要 CMake 3.16+、C++17 和 OpenCV 4。检测器本体只链接 core、imgproc。默认增加的位姿库另需 calib3d，可用 `-DRM27_POSE=OFF` 关闭。视频与基准工具另需 videoio、imgcodecs。评估脚本使用 Python 3、NumPy、cv2，数据准备还需要 FFmpeg 和 ffprobe。检测器运行时无需 Python、配置文件或模型。位姿计算需要显式的标定参数。
 
 ```bash
 git clone https://github.com/weihaos/RM27_HL_Vision.git

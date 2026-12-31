@@ -1,0 +1,11 @@
+{
+  "note": "Illustrative crop intrinsics only, no metric pose or angle ground truth.",
+  "source": "red-3.mp4",
+  "frames": 898,
+  "detections": 1350,
+  "status": {
+    "bearing_only": 1329,
+    "inferred": 21
+  },
+  "detector_equal": true
+}
