@@ -12,3 +12,6 @@ __pycache__/
 
 *.samples
 /dist/
+
+# Site-specific camera calibration
+/configs/local/
