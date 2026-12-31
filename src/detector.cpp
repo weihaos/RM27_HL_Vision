@@ -51,6 +51,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
     cv::Mat src=image(roi);
     auto& m=*impl_;
     auto cfg=m.cfg;
+    if(raw) cfg.threshold=std::max(46,cfg.threshold);
     int step=raw?((cfg.stride+1)&~1):cfg.stride;
     m.red.create(src.rows/step,src.cols/step,CV_8U);
     m.blue.create(m.red.size(),CV_8U);
@@ -90,19 +91,26 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 for(int j=0;j<patch.cols;++j,s+=3){
                     int diff=int(s[red?2:0])-std::max(s[1],s[red?0:2]);
                     peak=std::max(peak,diff);
-                    o[j]=std::max(0,diff);
+                    o[j]=raw ? std::clamp(diff+48,0,255) : std::max(0,diff);
                     l[j]=(o[j]*3+int(s[1])*3)/5;
                 }
             }
             if(raw){
                 // Filter the signed opponent signal before fitting the mask.
-                cv::blur(m.signal,m.signal,{3,3});
+                cv::GaussianBlur(m.signal,m.signal,{3,3},0);
+                cv::subtract(m.signal,cv::Scalar(48),m.signal);
+                for(int row=0;row<patch.rows;++row){
+                    const auto s=patch.ptr(row),o=m.signal.ptr(row);
+                    auto light=m.light.ptr(row);
+                    for(int j=0;j<patch.cols;++j)
+                        light[j]=(3*o[j]+4*int(s[j*3+1])+s[j*3+(red?2:0)]+4)/8;
+                }
                 double high=0;
                 cv::minMaxLoc(m.signal,nullptr,&high);
                 peak=int(high);
             }
             Quad q;
-            if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
+            if(peak<(raw?64:73) || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);

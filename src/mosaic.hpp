@@ -20,7 +20,7 @@ inline void suppressAliases(const cv::Mat& src,cv::Mat& mask,int step,bool red,i
             int G=b[x-1]+b[x+1]+a[x]+c[x];
             int O=a[x-1]+a[x+1]+c[x-1]+c[x+1];
             int P=4*b[x]+top[x]+bot[x]+b[x-2]+b[x+2];
-            if(P-2*std::max(G,O)<3*th) dst[u]=0;
+            if(P-2*std::max(G,O)<6*th) dst[u]=0;
         }
     }
 }
