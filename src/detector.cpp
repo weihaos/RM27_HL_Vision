@@ -78,7 +78,7 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             int w=std::min(src.cols,(b.x+b.width)*step+6)-x,h=std::min(src.rows,(b.y+b.height)*step+6)-y;
             cv::Rect crop{x,y,raw?w&~1:w,raw?h&~1:h};
             cv::Mat patch=src(crop);
-            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR); patch=m.bgr; }
+            if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR_EA); patch=m.bgr; }
             // Allocate a single reusable scratch arena for both planes.
             if(m.arena.rows<2*h || m.arena.cols<w)
                 m.arena.create(std::max(2*h,m.arena.rows),std::max(w,m.arena.cols),CV_8U);
@@ -92,22 +92,22 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     int diff=int(s[red?2:0])-std::max(s[1],s[red?0:2]);
                     peak=std::max(peak,diff);
                     o[j]=raw ? std::clamp(diff+48,0,255) : std::max(0,diff);
-                    l[j]=(o[j]*3+int(s[1])*3)/5;
+                    if(!raw) l[j]=(o[j]*3+int(s[1])*3)/5;
                 }
             }
             if(raw){
                 // Filter the signed opponent signal before fitting the mask.
                 cv::GaussianBlur(m.signal,m.signal,{3,3},0);
-                cv::subtract(m.signal,cv::Scalar(48),m.signal);
+                peak=0;
                 for(int row=0;row<patch.rows;++row){
                     const auto s=patch.ptr(row),o=m.signal.ptr(row);
                     auto light=m.light.ptr(row);
-                    for(int j=0;j<patch.cols;++j)
+                    for(int j=0;j<patch.cols;++j){
+                        o[j]=std::max(0,int(o[j])-48);
+                        peak=std::max(peak,int(o[j]));
                         light[j]=(3*o[j]+4*int(s[j*3+1])+s[j*3+(red?2:0)]+4)/8;
+                    }
                 }
-                double high=0;
-                cv::minMaxLoc(m.signal,nullptr,&high);
-                peak=int(high);
             }
             Quad q;
             if(peak<(raw?64:73) || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
