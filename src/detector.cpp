@@ -1,4 +1,5 @@
 #include "scan.hpp"
+#include "mosaic.hpp"
 #include "classify.hpp"
 #include "candidates.hpp"
 #include <chrono>
@@ -55,6 +56,10 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
     m.blue.create(m.red.size(),CV_8U);
     auto process=[&](const cv::Range& r){
         scan(src,format,team,cfg.threshold,step,m.red,m.blue,r.start,r.end);
+        if(raw){
+            if(team!=Team::Blue) suppressAliases(src,m.red,step,true,cfg.threshold,r.start,r.end);
+            if(team!=Team::Red) suppressAliases(src,m.blue,step,false,cfg.threshold,r.start,r.end);
+        }
     };
     if(cfg.parallel) cv::parallel_for_(cv::Range(0,m.red.rows),process,4);
     else process(cv::Range(0,m.red.rows));
@@ -88,6 +93,13 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     o[j]=std::max(0,diff);
                     l[j]=(o[j]*3+int(s[1])*3)/5;
                 }
+            }
+            if(raw){
+                // Filter the signed opponent signal before fitting the mask.
+                cv::blur(m.signal,m.signal,{3,3});
+                double high=0;
+                cv::minMaxLoc(m.signal,nullptr,&high);
+                peak=int(high);
             }
             Quad q;
             if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
