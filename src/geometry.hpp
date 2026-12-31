@@ -92,8 +92,21 @@ inline Quad refine(const cv::Mat& m,const Quad& q) {
                         float u=std::max(0.f,s[k+count]-.45f*peak);
                         t+=k*u;sum+=u;
                     }
+                    // Low local contrast carries little positional information.
+                    // On the second pass use the nearby minima as a pedestal estimate.
                     y=expected+t*step/sum;
                     w=std::min(1.f,peak/115);
+                    if(pass){
+                        float contrast=std::max(0.f,peak-std::min(s[0],s[2*count]));
+                        w*=.2f+.8f*std::min(1.f,2.f*contrast/peak);
+                        float floor=std::max(.35f*peak,std::min(s[0],s[2*count]));
+                        float zsum=0,z=0;
+                        for(int k=-count;k<=count;++k){
+                            float u=std::max(0.f,s[k+count]-floor);
+                            zsum+=u; z+=k*u;
+                        }
+                        if(zsum>1) y=.4f*y+.6f*(expected+z*step/zsum);
+                    }
                 }
                 weights[j+8]=w; offsets[j+8]=y;
             }

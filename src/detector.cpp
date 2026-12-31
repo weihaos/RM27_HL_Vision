@@ -122,26 +122,28 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     }
                 };
                 if(!tiny && side(initial,q,alt)) probe(alt);
+                const int k=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
+                auto adjust=[&](const Quad& base,float f){
+                    auto trial=base;
+                    trial[k]+=(base[k]-base[k^1])*f;
+                    trial[3-k]+=(base[3-k]-base[(3-k)^1])*f;
+                    probe(trial);
+                };
+                auto interpolate=[&](const Quad& refined){
+                    Quad base;
+                    for(int j=0;j<4;++j) base[j]=initial[j]*.52f+refined[j]*.48f;
+                    if(tiny){
+                        for(int j=0;j<4;++j) alt[j]=base[j]*.95f+base[j^3]*.05f;
+                        for(float f:{.02f,.13f,.24f}) adjust(alt,f);
+                        // A halo sometimes causes an over-wide hull rather than a missing side.
+                        if(rank<.69f) adjust(alt,-.10f);
+                    } else {
+                        for(float f:{.20f,.38f,.52f}) adjust(base,f);
+                    }
+                };
                 if(rank<.87f){
-                    bool left=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
-                    int k=left?1:0;
-                    for(float f:tiny?std::array<float,3>{.02f,.13f,.24f}:
-                                     std::array<float,3>{.20f,.38f,.52f}){
-                        for(int j=0;j<4;++j) alt[j]=initial[j]*.52f+q[j]*.48f;
-                        if(tiny){
-                            Quad temp=alt;
-                            for(int j=0;j<4;++j) alt[j]=temp[j]*.95f+temp[j^3]*.05f;
-                        }
-                        alt[k]+=(alt[k]-alt[k^1])*f;
-                        alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
-                        probe(alt);
-                    }
-                    if(initRatio<.66f && rank<.78f){
-                        alt=q;
-                        alt[k]+=(q[k]-q[k^1])*.34f;
-                        alt[3-k]+=(q[3-k]-q[(3-k)^1])*.34f;
-                        probe(alt);
-                    }
+                    interpolate(q);
+                    if(initRatio<.66f && rank<.78f) adjust(q,.34f);
                 }
                 // A small unresolved side can be corrupted by white housing glare.
                 // Use a second signal only on weak small hypotheses, before rejecting.
@@ -154,15 +156,8 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     }
                     Quad guided=refine(m.signal,initial);
                     lap(t.refine);
-                    int k=(initial[1].y-initial[0].y+initial[2].y-initial[3].y)>0;
-                    for(float f:{.02f,.13f,.24f}){
-                        Quad temp;
-                        for(int j=0;j<4;++j) temp[j]=initial[j]*.52f+guided[j]*.48f;
-                        for(int j=0;j<4;++j) alt[j]=temp[j]*.95f+temp[j^3]*.05f;
-                        alt[k]+=(alt[k]-alt[k^1])*f;
-                        alt[3-k]+=(alt[3-k]-alt[(3-k)^1])*f;
-                        probe(alt);
-                    }
+                    interpolate(guided);
+                    if(rank<.69f) adjust(q,.48f);
                 }
                 reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.10f);
             }
