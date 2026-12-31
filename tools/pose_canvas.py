@@ -83,7 +83,7 @@ def board_panel(im, idx, row, image, quad):
         put(im, x, top+327, value, 29, ink, 'value', 'center', 132)
 
 
-def highlight(view, q, index):
+def highlight(view, q, index, primary=False):
     points = q.round().astype(np.int32)
     rgb = bytes.fromhex((MINT, GOLD)[index][1:])
     color = tuple(rgb)
@@ -91,6 +91,8 @@ def highlight(view, q, index):
     cv.polylines(view, [points], True, color, 2, cv.LINE_AA)
     for point in points:
         cv.circle(view, point, 3, color, -1, cv.LINE_AA)
+    if primary:
+        return
     x, y = points[0]
     sign = -1 if x > 59 else 1
     dx = x+sign*34
@@ -100,8 +102,57 @@ def highlight(view, q, index):
     cv.putText(view, 'AB'[index], (dx-8, dy+8), cv.FONT_HERSHEY_SIMPLEX, .72, (4, 13, 25), 2, cv.LINE_AA)
 
 
+def primary_panel(im, row, image, quad, count):
+    """Display only the supplied observation, never the previous frame's reading."""
+    draw = ImageDraw.Draw(im)
+    draw.rectangle((1280, 90, 1599, 809), fill=PANEL)
+    accent = MINT if row else DIM
+    draw.rectangle((1304, 113, 1309, 139), fill=accent)
+    put(im, 1324, 126, '主装甲板', 25, WHITE, 'title')
+    put(im, 1576, 126, f'本帧候选 {count} 块', 18, QUIET, align='right', width=136)
+    if row:
+        # Uniform zoom of the unmarked source frame. Keep the plate's perspective.
+        x, y, w, h = cv.boundingRect(quad.astype(np.float32))
+        scale = max(w / 224, h / 144)
+        patch = cv.getRectSubPix(image, (round(272*scale), round(184*scale)),
+                                 (x+(w-1)/2, y+(h-1)/2))
+        im.paste(Image.fromarray(cv.resize(patch, (272, 184), interpolation=cv.INTER_CUBIC)),
+                 (1304, 162))
+        label = row['label']
+        name = {'base': '基地', 'outpost': '前哨站'}.get(label, label+' 号')
+        put(im, 1304, 381, ('红方 ' if row['team'] == 'red' else '蓝方 ')+name,
+            24, WHITE, 'title', width=145)
+        ambiguous = bool(int(row['orientation_ambiguous']))
+        state = STATUS.get(row['status'], '朝向双解' if ambiguous else '已解算')
+        warn = ambiguous or row['status'] != 'ok'
+        draw.rounded_rectangle((1460, 363, 1576, 399), radius=6, fill='#382d20' if warn else RULE)
+        put(im, 1518, 381, state, 19, GOLD if warn else WHITE, align='center', width=106)
+    else:
+        draw.rectangle((1304, 162, 1575, 345), fill=BG, outline=RULE)
+        put(im, 1440, 254, '本帧无有效观测', 26, QUIET, 'title', 'center')
+    data = row or {}
+    draw.line((1304, 416, 1576, 416), fill=RULE)
+    for y, key, name in [(462, 'pitch', '俯仰角'), (536, 'yaw', '偏航角')]:
+        put(im, 1304, y-12, name, 20, WHITE)
+        put(im, 1304, y+15, key.title(), 17, QUIET, 'display')
+        angle = data.get(key+'_deg')
+        value = f'{float(angle):+.2f}°' if angle is not None and angle != '' else '–'
+        put(im, 1576, y, value, 39, accent, 'value', 'right', 187)
+    draw.line((1304, 582, 1576, 582), fill=RULE)
+    for i, key in enumerate(('distance_m', 'x_m', 'y_m', 'z_m')):
+        y = 624 + 48*i
+        name = '距离' if not i else key[0].upper()
+        put(im, 1304, y, name+'  /  m', 20, QUIET, 'cn' if not i else 'display')
+        number = data.get(key)
+        value = '–'
+        if number is not None and number != '':
+            value = f'{float(number):+.3f}' if i else f'{float(number):.3f}'
+        put(im, 1576, y, value, 29 if i else 34, WHITE if row else DIM, 'value', 'right', 175)
+
+
 class Canvas:
-    def __init__(self, fps, total, reference, note, credit):
+    def __init__(self, fps, total, reference, note, credit, primary=False):
+        self.primary = primary
         self.fps, self.total = fps, total
         im = self.base = Image.new('RGB', (1600, 900), BG)
         draw = ImageDraw.Draw(im)
@@ -130,22 +181,26 @@ class Canvas:
         scale = min(1280/w, 720/h)
         sw, sh = max(1, round(w*scale)), max(1, round(h*scale))
         view = cv.resize(rgb, (sw, sh)) if (sw, sh) != (w, h) else rgb.copy()
-        for i in range(2):
+        for i in range(1 if self.primary else 2):
             row = rows[i] if i < len(rows) else None
             q = None
             if row:
-                q = np.array(frame['detections'][row['detection_index']]['quad'])
-                highlight(view, (q+.5)*[sw/w, sh/h]-.5, i)
-            board_panel(im, i, row, rgb, q)
+                q = np.array(frame['detections'][int(row['detection_index'])]['quad'])
+                highlight(view, (q+.5)*[sw/w, sh/h]-.5, i, self.primary)
+            if self.primary:
+                primary_panel(im, row, rgb, q, len(frame['detections']))
+            else:
+                board_panel(im, i, row, rgb, q)
         im.paste(Image.fromarray(view), ((1280-sw)//2, 90+(720-sh)//2))
         n = frame['frame']
         draw = ImageDraw.Draw(im)
-        draw.line((1280, 450, 1599, 450), fill=RULE, width=2)
+        if not self.primary:
+            draw.line((1280, 450, 1599, 450), fill=RULE, width=2)
         draw.rectangle((0, 893, round(1600*(n+1)/self.total)-1, 899), fill=MINT)
         sec = n/self.fps
         put(im, 1302, 851, f'{int(sec//60):02d}:{sec%60:05.2f}', 22, MINT, 'mono')
         put(im, 1576, 851, f'F {n:04d}', 22, WHITE, 'value', 'right')
-        if len(rows)>2:
+        if not self.primary and len(rows)>2:
             draw.rectangle((34, 119, 228, 157), fill=BG)
             put(im, 48, 138, f'显示 2 / {len(rows)} 块', 20)
         return im

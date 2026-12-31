@@ -40,3 +40,26 @@ class ExportTest(unittest.TestCase):
         self.assertEqual((row['pitch_deg'],row['yaw_deg']), (-3.,12.5))
         self.assertNotIn('distance_m', row)
         self.assertNotIn('z_m', row)
+
+
+class PrimaryExportTest(unittest.TestCase):
+    def test_single_reading_selected_by_cpp(self):
+        from pose_export import primary_reading
+        item = dict(frame=32, detections=[board(80),board(20)], primary=dict(
+            detection_index=1, team='blue', label='4', status='ok', reference_only=True,
+            orientation_ambiguous=True, position_m=[0.,0.,4.], distance_m=4.,
+            pitch_deg=-3., yaw_deg=5.))
+        row = primary_reading(item, 30, True)
+        self.assertEqual((row['valid'],row['detection_index'],row['pitch_deg'],row['yaw_deg']),
+                         (1,1,-3.,5.))
+        with self.assertRaises(ValueError):
+            primary_reading(item, 30, False)
+
+    def test_no_previous_measurements_on_loss(self):
+        from pose_export import primary_reading
+        row = primary_reading(dict(frame=1,primary=None), 30, True)
+        self.assertEqual(row['valid'],0)
+        for key in ('detection_index','pitch_deg','yaw_deg','distance_m','x_m'):
+            self.assertNotIn(key,row)
+        with self.assertRaises(ValueError):
+            primary_reading(dict(frame=0,detections=[]),30,False)

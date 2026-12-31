@@ -1,6 +1,7 @@
 """Run the C++ solver once, then export per-board data and a silent H.264 replay."""
 import argparse
 import csv
+from contextlib import ExitStack
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -41,39 +42,75 @@ def readings(frame, fps):
         yield row
 
 
+PRIMARY_FIELDS = ('valid',) + tuple(k for k in FIELDS if k != 'slot')
+
+
+def primary_reading(item, fps, reference):
+    """Flatten only the C++ decision. Keep a timestamped row when no plate qualified."""
+    if 'primary' not in item:
+        raise ValueError('rebuild rm27_video with primary selection support')
+    p = item['primary']
+    row = dict(frame=item['frame'], time_s=f"{item['frame']/fps:.6f}",
+               reference_only=int(reference), valid=int(p is not None))
+    if p is None:
+        return dict(row, status='no_observation')
+    if p['reference_only'] != reference:
+        raise ValueError('inconsistent pose provenance')
+    for key in ('detection_index', 'team', 'label', 'status', 'pitch_deg', 'yaw_deg'):
+        row[key] = p[key]
+    row['orientation_ambiguous'] = int(p['orientation_ambiguous'])
+    if p['position_m'] is not None:
+        row.update(zip(('x_m','y_m','z_m'), p['position_m']))
+        row['distance_m'] = p['distance_m']
+    return row
+
+
 def convert(args, work):
     raw = work/'predictions.jsonl'
-    subprocess.run([args.exe, args.source, raw, '--pose', args.pose], check=True)
+    subprocess.run([args.exe, args.source, raw, '--pose', args.pose, '--team', args.team], check=True)
     src = cv.VideoCapture(str(args.source))
     fps = src.get(cv.CAP_PROP_FPS)
     if not src.isOpened() or not fps > 0:
         raise ValueError("cannot determine input frame rate")
     with raw.open() as stream:
         total = sum(1 for _ in stream)
-    outputs = [raw, work/'RM27-pose.csv']
+    single = not args.all_boards
+    stem = 'RM27-primary' if single else 'RM27-pose'
+    outputs = [work/'primary.jsonl' if single else raw, work/(stem+'.csv')]
+    cfg = cv.FileStorage(str(args.pose), cv.FILE_STORAGE_READ)
+    reference = bool(cfg.getNode("reference_only").real())
+    cfg.release()
     enc = None
     if not args.csv_only:
         from pose_canvas import Canvas
-        cfg = cv.FileStorage(str(args.pose), cv.FILE_STORAGE_READ)
-        reference = bool(cfg.getNode("reference_only").real())
-        cfg.release()
-        canvas = Canvas(fps, total, reference, args.note, args.credit)
-        outputs.append(work/'RM27-pose.mp4')
+        canvas = Canvas(fps, total, reference, args.note, args.credit, primary=single)
+        outputs.append(work/(stem+'.mp4'))
         enc = subprocess.Popen([
             'ffmpeg', '-v', 'error', '-nostdin', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
             '-s', '1600x900', '-r', str(Fraction(fps).limit_denominator(100000)),
             '-i', 'pipe:0', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17',
             '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outputs[-1]], stdin=subprocess.PIPE)
     try:
-        with raw.open() as stream, outputs[1].open('w', newline='') as stream_out:
-            table = csv.DictWriter(stream_out, fieldnames=FIELDS)
+        with ExitStack() as files:
+            stream = files.enter_context(raw.open())
+            stream_out = files.enter_context(outputs[1].open('w', newline=''))
+            if single:
+                primary = files.enter_context(outputs[0].open('w'))
+            table = csv.DictWriter(stream_out, fieldnames=PRIMARY_FIELDS if single else FIELDS)
             table.writeheader()
             for idx, line in enumerate(stream):
                 item = json.loads(line)
                 if item['frame'] != idx:
                     raise ValueError(f'nonconsecutive detector frame {idx}')
-                rows = list(readings(item, fps))
-                table.writerows(rows)
+                if single:
+                    row = primary_reading(item, fps, reference)
+                    table.writerow(row)
+                    rows = [row] if row['valid'] else []
+                    summary = {k: v for k, v in item.items() if k != 'detections'}
+                    primary.write(json.dumps(summary, separators=(',', ':'))+'\n')
+                else:
+                    rows = list(readings(item, fps))
+                    table.writerows(rows)
                 if enc:
                     ok, image = src.read()
                     if not ok:
@@ -100,12 +137,15 @@ def main():
     ap.add_argument('output', type=Path, help='destination directory')
     ap.add_argument('--exe', type=Path, default=Path('build-release/rm27_video'))
     ap.add_argument('--pose', type=Path, required=True)
+    ap.add_argument('--all-boards', action='store_true', help='diagnostic CSV and A/B display')
+    ap.add_argument('--team', choices=('red','blue','both'), default='both')
     ap.add_argument('--note', default='', help='short calibration note for the video')
     ap.add_argument('--credit', default='', help='video source name')
     ap.add_argument('--csv-only', action='store_true', help='export JSONL and CSV without rendering')
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for name in ['RM27-pose.mp4', 'RM27-pose.csv', 'predictions.jsonl']:
+    for name in ['RM27-pose.mp4', 'RM27-pose.csv', 'predictions.jsonl',
+                 'RM27-primary.mp4', 'RM27-primary.csv', 'primary.jsonl']:
         dest = args.output/name
         if dest.exists() and any(dest.samefile(src) for src in (args.source, args.pose, args.exe)):
             ap.error(f'output would replace an input: {dest}')

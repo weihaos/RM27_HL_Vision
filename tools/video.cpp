@@ -42,7 +42,7 @@ int main(int argc,char** argv) try {
     if(argc<3) {
         std::cerr<<"Usage: rm27_video input.mp4 frames.jsonl [--overlay path.mp4] [--team both|red|blue] [--bayer] [--stride N] [--threshold N] [--score N] [--margin N] [--rail N] [--threads N]"
 #ifdef RM27_VIDEO_POSE
-                 <<" [--pose calibration.yml]"
+                 <<" [--pose calibration.yml [--primary-only]]"
 #endif
                  <<"\n";
         return 2;
@@ -55,11 +55,16 @@ int main(int argc,char** argv) try {
 #ifdef RM27_VIDEO_POSE
     fs::path calibration;
     std::optional<PoseSolver> solver;
-    bool reference=false;
+    bool reference=false, primary_only=false;
+    PrimarySelector selector;
+    std::vector<PoseResult> poses;
 #endif
     for(int i=3;i<argc;++i) {
         std::string a=argv[i];
         if(a=="--bayer"){raw=true;continue;}
+#ifdef RM27_VIDEO_POSE
+        if(a=="--primary-only"){primary_only=true;continue;}
+#endif
         if(++i==argc) throw std::runtime_error("missing option value");
         std::string b=argv[i];
         if(a=="--overlay") overlay=b;
@@ -91,6 +96,7 @@ int main(int argc,char** argv) try {
     if(same(argv[1],argv[2]) || (!overlay.empty() && (same(argv[1],overlay)||same(argv[2],overlay))))
         throw std::runtime_error("paths must be distinct");
 #ifdef RM27_VIDEO_POSE
+    if(primary_only && calibration.empty()) throw std::invalid_argument("--primary-only requires --pose");
     if(!calibration.empty()) {
         if(same(calibration,argv[2]) || (!overlay.empty() && same(calibration,overlay)))
             throw std::runtime_error("output paths must differ from calibration");
@@ -117,31 +123,42 @@ int main(int argc,char** argv) try {
         auto t=std::chrono::steady_clock::now();
         auto ds=detector.detect(raw?bayer:frame,raw?Format::BayerRG8:Format::BGR8,team);
         double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();
-        out<<"{\"frame\":"<<frames<<",\"ms\":"<<ms<<",\"detections\":[";
+        out<<"{\"frame\":"<<frames<<",\"ms\":"<<ms;
 #ifdef RM27_VIDEO_POSE
-        double pose_ms=0;
-#endif
-        bool comma=false;
-        for(auto& d:ds) {
-            if(comma) out<<',';
-            write(out,d);
-#ifdef RM27_VIDEO_POSE
-            if(solver) {
-                auto start=std::chrono::steady_clock::now();
-                auto pose=solver->solve(d,frame.size());
-                pose_ms+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
-                pose_io::write(out,pose,reference);
-            }
-#endif
-            out<<'}';
-            comma=true;
-            if(!overlay.empty()) draw(frame,d);
-            ++count;
+        std::optional<PrimaryObservation> selected;
+        if(solver) {
+            poses.clear();
+            poses.reserve(ds.size());
+            const auto begin=std::chrono::steady_clock::now();
+            for(const auto& d:ds) poses.push_back(solver->solve(d,frame.size()));
+            const auto solved=std::chrono::steady_clock::now();
+            selected=selector.select(ds,poses);
+            const auto end=std::chrono::steady_clock::now();
+            out<<",\"pose_ms\":"<<std::chrono::duration<double,std::milli>(solved-begin).count()
+               <<",\"select_ms\":"<<std::chrono::duration<double,std::milli>(end-solved).count();
+            pose_io::primary(out,selected,ds,poses,reference);
         }
-        out<<']';
-#ifdef RM27_VIDEO_POSE
-        if(solver) out<<",\"pose_ms\":"<<pose_ms;
+        if(primary_only) {
+            if(selected) {
+                if(!overlay.empty()) draw(frame,ds[selected->detection_index]);
+                ++count;
+            }
+        } else
 #endif
+        {
+            out<<",\"detections\":[";
+            for(std::size_t i=0;i<ds.size();++i) {
+                if(i) out<<',';
+                write(out,ds[i]);
+#ifdef RM27_VIDEO_POSE
+                if(solver) pose_io::write(out,poses[i],reference);
+#endif
+                out<<'}';
+                if(!overlay.empty()) draw(frame,ds[i]);
+                ++count;
+            }
+            out<<']';
+        }
         out<<"}\n";
         if(!overlay.empty()){
             if(!frames && !video.open(overlay.string(),cv::VideoWriter::fourcc('m','p','4','v'),cap.get(cv::CAP_PROP_FPS),frame.size()))
