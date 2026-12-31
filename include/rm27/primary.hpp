@@ -19,7 +19,7 @@ public:
     // detections is empty. No previous angle or pose is stored or re-emitted.
     std::optional<PrimaryObservation> select(const std::vector<Detection>& detections,
                                              const std::vector<PoseResult>& poses);
-    void reset() { previous_.reset(); }
+    void reset() { previous_.reset(); pending_.reset(); }
 private:
     struct Anchor {
         Team team;
@@ -27,7 +27,7 @@ private:
         cv::Point2d center;
         double height;
     };
-    std::optional<Anchor> previous_;
+    std::optional<Anchor> previous_, pending_;
     double switch_ratio_;
 };
 

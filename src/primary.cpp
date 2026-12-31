@@ -1,5 +1,4 @@
 #include <rm27/primary.hpp>
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <tuple>
@@ -20,11 +19,12 @@ std::optional<PrimaryObservation> PrimarySelector::select(
         PrimaryObservation observation;
         Anchor anchor;
         bool metric;
-        double quality;
+        double area;
+        float score;
         double error;
         // Geometry breaks ties independently of the detector's enumeration.
         auto rank() const {
-            return std::make_tuple(metric, quality, -error, -anchor.center.x, -anchor.center.y,
+            return std::make_tuple(metric, area, score, -error, -anchor.center.x, -anchor.center.y,
                                    anchor.team, anchor.label);
         }
     };
@@ -46,7 +46,7 @@ std::optional<PrimaryObservation> PrimarySelector::select(
         if (!std::isfinite(area) || !std::isfinite(height) || area<=0 || height<=0) continue;
         const cv::Point2d center=(q[0]+q[1]+q[2]+q[3])*.25f;
         Candidate c{{i,angles}, {d.team,d.label,center,height}, metric,
-                    area*std::min(1.f,d.score), metric ? p.best->rms_px : 0.};
+                    area, d.score, metric ? p.best->rms_px : 0.};
         if (!best || c.rank()>best->rank()) best=c;
 
         if (!previous_ || previous_->team!=d.team || previous_->label!=d.label) continue;
@@ -62,12 +62,21 @@ std::optional<PrimaryObservation> PrimarySelector::select(
         reset();
         return std::nullopt;
     }
-    // Keep a nearby observation of the same identity if possible. Another
-    // panel of this identity must be appreciably better to displace it.
-    // A metric observation always outranks a bearing-only observation.
+    // A clear size advantage permits immediate change. For a small advantage,
+    // require the same challenger to lead again on the next frame. An invalid
+    // incumbent is replaced immediately, without waiting for confirmation.
+    std::optional<Anchor> pending;
     if (match && match->metric==best->metric) {
-        best=same->quality>match->quality*switch_ratio_ ? same : match;
+        const auto& next=same->anchor;
+        const bool confirmed=pending_ && pending_->team==next.team && pending_->label==next.label &&
+            cv::norm(next.center-pending_->center)<=.5*(next.height+pending_->height);
+        best=match;
+        if (same->area>match->area) {
+            if (confirmed || same->area>match->area*switch_ratio_) best=same;
+            else pending=next;
+        }
     }
+    pending_=pending;
     previous_=best->anchor;
     return best->observation;
 }

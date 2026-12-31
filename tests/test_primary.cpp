@@ -34,6 +34,16 @@ int main() try {
     l=metric(-5);
     a=select.select({right,left},{r,l});
     check(a && a->detection_index==1 && a->bearing.yaw_deg==-5, "identity over order and small size change");
+    a=select.select({left,right},{l,r});
+    check(a && a->detection_index==1, "repeat advantage switches on second observation");
+    select.reset();
+    select.select({left},{l});
+    select.select({right,left},{r,l});
+    select.select({left},{l});
+    a=select.select({left,right},{l,r});
+    check(a && a->detection_index==0, "miss broke challenger streak");
+    a=select.select({left,plate(430,44)},{l,r});
+    check(a && a->detection_index==0, "different challenger cannot inherit a confirmation");
     right=plate(193,55);
     a=select.select({left,right,other},{l,r,metric(10)});
     check(a && a->detection_index==1, "larger second panel of current identity");
