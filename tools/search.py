@@ -4,18 +4,12 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 from evaluate import evaluate
-from corners import samples
+from devset import pack
 
 def subset(dst, use_corners):
     video=cv.VideoWriter(str(dst),cv.VideoWriter_fourcc(*'FFV1'),30,(1280,720))
     if not video.isOpened():raise RuntimeError('FFV1 unavailable')
     groups=[('red-3',Path('data/red-3.mp4'),json.loads(Path('data/red-3.json').read_text()))]
-    if use_corners:
-        refs={}
-        for name,i,color,label,q in samples('dev'):
-            refs.setdefault(name,[]).append(dict(frame=i,objects=[dict(quad=q.tolist(),team=color,label=label)],
-                                              ignore=[[0,0,1280,720]]))
-        for k,objects in refs.items():groups.append((k,Path('data/official')/(k+'.mp4'),objects))
     source=[]
     for name,path,items in groups:
         cap=cv.VideoCapture(str(path));idx=-1
@@ -31,6 +25,15 @@ def subset(dst, use_corners):
             if not ok or a.shape[:2]!=(720,1280):raise ValueError(path)
             video.write(a)
             source.append((name,g))
+        cap.release()
+    for split,ref in [('dev',False),('wide',False)]+([('dev',True)] if use_corners else []):
+        stem,labels=pack(split,ref)
+        cap=cv.VideoCapture(str(stem.with_suffix('.avi')))
+        for name,g in labels:
+            ok,a=cap.read()
+            if not ok:raise RuntimeError('truncated dev pack')
+            video.write(a)
+            source.append(('ref' if ref else name,g))
         cap.release()
     video.release()
     return source
@@ -61,8 +64,8 @@ def main():
         for step,th in itertools.product([2,4],[36,48,60,75]):
             a,ms=cache(args.exe,real,targets,step,th,Path(d)/'p.jsonl')
             b,_=cache(args.exe,'data/syn27.avi',syn,step,th,Path(d)/'s.jsonl')
-            red=[r for r in a if r[0]=='red-3']
-            ext=[r for r in a if r[0]!='red-3']
+            red=[r for r in a if r[0]!='ref']
+            ext=[r for r in a if r[0]=='ref']
             for score,margin,rail in itertools.product([.51,.55,.60,.65,.70],[.025,.04,.065,.09],[.30,.38,.46]):
                 r=assess(red,score,margin,rail)
                 s=assess(b,score,margin,rail)
@@ -72,7 +75,7 @@ def main():
                 utility=r['f1']+.38*s['f1']-.018*(s['mean_corner_px'] or 10)-.012*ms
                 if ext:utility+=.25*e['recall']-.015*err
                 rows.append(dict(stride=step,threshold=th,score=score,margin=margin,rail=rail,
-                            tp=r['tp'],fp=r['fp'],fn=r['fn'],red_f1=r['f1'],synth_f1=s['f1'],
+                            tp=r['tp'],fp=r['fp'],fn=r['fn'],real_dev_f1=r['f1'],synth_f1=s['f1'],
                             synth_px=s['mean_corner_px'],dev_refs=e['tp'],dev_px=e['mean_corner_px'],
                             quick_median_ms=ms,utility=utility))
     rows.sort(key=lambda x:-x['utility'])

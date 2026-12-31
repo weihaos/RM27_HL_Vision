@@ -1,0 +1,10 @@
+[
+{"frame": 242, "objects": [{"box": [571, 480, 590, 502], "team": "blue", "label": "3"}, {"box": [648, 479, 666, 502], "team": "blue", "label": "3"}], "ignore": []},
+{"frame": 604, "objects": [{"box": [606, 481, 629, 502], "team": "blue", "label": "3"}], "ignore": []},
+{"frame": 967, "objects": [{"box": [607, 479, 631, 500], "team": "blue", "label": "3"}], "ignore": []},
+{"frame": 1330, "objects": [{"box": [623, 476, 647, 497], "team": "blue", "label": "3"}], "ignore": [[564, 469, 581, 496]]},
+{"frame": 1692, "objects": [{"box": [372, 479, 396, 499], "team": "blue", "label": "3"}], "ignore": [[439, 470, 456, 497]]},
+{"frame": 2055, "objects": [{"box": [491, 485, 516, 508], "team": "blue", "label": "3"}], "ignore": [[556, 477, 569, 501]]},
+{"frame": 2418, "objects": [{"box": [500, 487, 526, 510], "team": "blue", "label": "3"}], "ignore": [[565, 479, 578, 505]]},
+{"frame": 2780, "objects": [{"box": [524, 491, 548, 512], "team": "blue", "label": "3"}], "ignore": []}
+]

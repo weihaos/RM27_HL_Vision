@@ -1,0 +1,38 @@
+[
+  {
+    "source": "dev/16_5m_B3",
+    "frame": 2780,
+    "object_index": 0,
+    "old": [
+      524,
+      491,
+      548,
+      512
+    ],
+    "new": [
+      524,
+      481,
+      548,
+      502
+    ],
+    "method": "AI visual inspection of raw frame on enlarged 10-pixel grid. Predictions hidden."
+  },
+  {
+    "source": "val/34_2m_B1",
+    "frame": 1464,
+    "object_index": 0,
+    "old": [
+      584,
+      419,
+      635,
+      466
+    ],
+    "new": [
+      574,
+      419,
+      624,
+      466
+    ],
+    "method": "AI visual inspection of raw frame on enlarged 10-pixel grid. Predictions hidden."
+  }
+]

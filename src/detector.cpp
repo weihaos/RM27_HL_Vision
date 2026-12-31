@@ -91,7 +91,14 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
-            q=refine(m.light,q);
+            // Bright achromatic trim is adjacent to the colored frame. Saturate
+            // luminance only in the edge estimator, preserving the glyph samples.
+            for(int row=0;row<m.signal.rows;++row){
+                auto chroma=m.signal.ptr(row), light=m.light.ptr(row);
+                for(int j=0;j<m.signal.cols;++j)
+                    chroma[j]=std::min(int(light[j]),24+3*int(chroma[j]));
+            }
+            q=refine(m.signal,q);
             lap(t.refine);
             float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
             float height=.5f*(length(q[2]-q[1])+length(q[3]-q[0]));
@@ -147,6 +154,14 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             float ratio=aspect(d.quad);
             if(reliable && ratio>=.26f && ratio<1.65f &&
                d.score>=cfg.minScore && d.margin>=cfg.minMargin && d.rail>=cfg.minRail){
+                if(!d.inferred){
+                    // Softly shrink the opposite-edge discrepancy when it is of the
+                    // order of the sensor uncertainty. Preserve strong perspective.
+                    auto& v=d.quad;
+                    P skew=v[0]+v[2]-v[1]-v[3];
+                    P delta=skew*(.16f/(1+skew.dot(skew)*.25f));
+                    v[0]-=delta;v[1]+=delta;v[2]-=delta;v[3]+=delta;
+                }
                 for(auto& pt:d.quad) pt+=P(x+roi.x,y+roi.y);
                 results.push_back(d);
             }

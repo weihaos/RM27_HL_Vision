@@ -6,5 +6,5 @@
 {"frame": 1692, "objects": [{"box": [372, 479, 396, 499], "team": "blue", "label": "3"}], "ignore": [[439, 470, 456, 497]]},
 {"frame": 2055, "objects": [{"box": [491, 485, 516, 508], "team": "blue", "label": "3"}], "ignore": [[556, 477, 569, 501]]},
 {"frame": 2418, "objects": [{"box": [500, 487, 526, 510], "team": "blue", "label": "3"}], "ignore": [[565, 479, 578, 505]]},
-{"frame": 2780, "objects": [{"box": [524, 491, 548, 512], "team": "blue", "label": "3"}], "ignore": []}
+{"frame": 2780, "objects": [{"box": [524, 481, 548, 502], "team": "blue", "label": "3"}], "ignore": []}
 ]
