@@ -152,6 +152,25 @@ struct MultiBodyTracker::Impl {
             }
         }
 
+        // A newly revealed second face can disagree with a mirrored normal
+        // from a single-face start. Let the joint geometry check resolve the
+        // ambiguity when two observations are within one ring diagonal.
+        for (std::size_t j=0;j<valid.size();++j) if (owner[j]<0) {
+            const auto k=valid[j];
+            const auto p=poses[k].best->position_m;
+            double best=impossible;
+            for (std::size_t i=0;i<active.size();++i) if (first[i]>=0) {
+                const auto& b=active[i].last;
+                if (ds[k].team!=b.team || ds[k].label!=b.label) continue;
+                const auto a=poses[valid[first[i]]].best->position_m;
+                const auto span=std::hypot(b.radii_m[0],b.radii_m[1]);
+                const auto dx=std::abs(p[0]-a[0]),dy=std::abs(p[1]-a[1]),dz=std::abs(p[2]-a[2]);
+                if (dx>1.4*span || dy>.32*span || dz>span+.05*a[2]) continue;
+                const double cost=std::hypot(dx,dz)+dy;
+                if (cost<best) {best=cost; owner[j]=int(i);}
+            }
+        }
+
         MultiObservation out;
         std::vector<char> consumed(ds.size());
         auto accept=[&](Track& t,BodyObservation b) {
