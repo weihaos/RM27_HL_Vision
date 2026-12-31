@@ -1,0 +1,25 @@
+{
+  "tp": 18,
+  "fp": 0,
+  "fn": 0,
+  "ignored": 6,
+  "localized": 18,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "location_recall": 1.0,
+  "classification": 1.0,
+  "mean_iou": 0.9644214834324125,
+  "corner_points": 72,
+  "mean_corner_px": 0.5520945688061245,
+  "confusion": {
+    "red_4->red_4": 2,
+    "blue_3->blue_3": 4,
+    "blue_7->blue_7": 2,
+    "red_7->red_7": 4,
+    "blue_4->blue_4": 2,
+    "red_1->red_1": 2,
+    "blue_1->blue_1": 2
+  },
+  "errors": []
+}

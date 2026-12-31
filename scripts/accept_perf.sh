@@ -4,6 +4,7 @@ set -euo pipefail
 dir=results/final/perf
 mkdir -p "$dir"
 bench=build/rm27_bench
+if [[ -x build-e11/rm27_bench ]]; then bench=build-e11/rm27_bench; fi
 run_bench() {
   local video=$1 csv=$2
   shift 2

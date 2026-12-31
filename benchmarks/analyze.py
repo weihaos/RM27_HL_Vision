@@ -71,6 +71,6 @@ def summarize(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="+")
-    print("# 本机基准\n\n检测模式循环重放开头连续 96 帧。P50、P95、P99 由全部轮次原始样本合并计算，仅凭逐轮分位数无法精确重建。每轮预热 300 次，计时 10000 次，重复三轮。离线模式按顺序读完整视频并循环。")
+    print("# 本机基准\n\n检测模式按 CSV 的 pool 列循环读取连续帧。常规矩阵使用开头 96 帧，long 文件使用全部帧。P50、P95、P99 由全部轮次原始样本合并计算，仅凭逐轮分位数无法精确重建。每轮预热 300 次，计时 10000 次，重复三轮。离线模式按顺序读完整视频并循环。")
     for path in parser.parse_args().csv:
         summarize(path)

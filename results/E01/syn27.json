@@ -1,0 +1,128 @@
+{
+  "frames": 104,
+  "tp": 80,
+  "fp": 0,
+  "fn": 16,
+  "ignored": 0,
+  "localized": 80,
+  "precision": 1.0,
+  "recall": 0.8333333333333334,
+  "f1": 0.9090909090909091,
+  "location_recall": 0.8333333333333334,
+  "classification": 1.0,
+  "mean_iou": 0.9756190271696186,
+  "corner_points": 320,
+  "mean_corner_px": 0.5694037787670754,
+  "confusion": {
+    "red_1->red_1": 7,
+    "red_3->red_3": 8,
+    "red_4->red_4": 8,
+    "red_7->red_7": 6,
+    "red_base->red_base": 5,
+    "red_outpost->red_outpost": 7,
+    "blue_1->blue_1": 6,
+    "blue_3->blue_3": 8,
+    "blue_4->blue_4": 7,
+    "blue_7->blue_7": 7,
+    "blue_outpost->blue_outpost": 8,
+    "blue_base->blue_base": 3
+  },
+  "errors": [
+    [
+      "syn27",
+      10,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      15,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      16,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      22,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      24,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      28,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      32,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      39,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      40,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      54,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      66,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      69,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      70,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      82,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      94,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      101,
+      "FN",
+      0
+    ]
+  ]
+}

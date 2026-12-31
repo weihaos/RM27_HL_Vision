@@ -1,0 +1,71 @@
+# RM27_HL_Vision
+
+面向 RoboMaster 2027 点阵装甲板的独立 C++17 库。CPU 单帧检测，可读入 BGR8 和 BayerRG8，支持红蓝双检、单色和指定 ROI。没有神经网络、依赖上一帧的判定、串口或执行机构代码。此目录与原 Python 工程分离。
+
+**验收结论**　本机检测耗时达标。实拍逐板召回、泛化分类率和 0.5 px 角点目标尚未全部通过。发布版采用 E20 的 BGR 角点定位和 E17 的 Bayer 前端，算法冻结于 `rm27-frozen-release`，完整交付标签为 `v1.0.0`。
+
+- [最终报告](reports/final.md) · [逐项耗时](reports/release-timing.md) · [独立验收](reports/independent.md) · [补测](reports/supplement.md)
+- [每轮实验](experiments/README.md) · [结构迭代](experiments/iterations.md) · [完整复现](reports/reproduce.md) · [数据与标注](reports/data.md) · [纯库测试](reports/ops_final.md)
+- 本机 [旋转红 3](results/release/media/red-3.mp4) · [5 米蓝 7](results/release/media/21_5m_B7.mp4) · [补测异常](results/release/failures/supplement.png) · [初版侧板漏检](results/final/failures/bgr_misses.png) · [旧灯条误检](results/final/failures/legacy_outputs.png)
+
+## 编译与运行
+
+需要 CMake 3.16+、C++17 和 OpenCV 4。纯库只链接 core、imgproc。视频与基准工具另需 videoio、imgcodecs。评估脚本使用 Python 3、NumPy、cv2，数据准备还需要 FFmpeg 和 ffprobe。算法运行时无需 Python、配置文件或模型。
+
+```bash
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DRM27_NATIVE=ON -DRM27_LTO=ON
+cmake --build build-release -j4
+ctest --test-dir build-release --output-on-failure
+mkdir -p results/demo
+build-release/rm27_video data/red-3.mp4 results/demo/frames.jsonl --overlay results/demo/red.mp4
+build-release/rm27_bench data/red-3.mp4 --all --csv results/demo/matrix.csv
+python3 benchmarks/analyze.py results/demo/matrix.csv
+```
+
+以上视频位于本机数据目录。新克隆可替换为自己的 1280×720 视频，或按[复现指南](reports/reproduce.md)准备数据。视频工具逐帧输出 JSONL，参数有 `--team red|blue|both`、`--threads 2` 和 `--bayer`。最后一个选项从解码后的 BGR 采样生成模拟 RGGB，仅覆盖软件路径。基准默认每轮先预热 300 次，再计时 10000 次，共三轮。完整运行见 [benchmarks](benchmarks/README.md)。
+
+## 独立部署
+
+```bash
+cmake -S . -B build-lib -DCMAKE_BUILD_TYPE=Release -DRM27_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build-lib -j4
+cmake --install build-lib --prefix "$PWD/dist-portable"
+```
+
+上面采用默认可移植编译选项。需要动态库时加 `-DBUILD_SHARED_LIBS=ON`。本机性能版使用 -O3、-march=native、LTO，目标 CPU 不同应重新编译。给调用方 CMake 传入 `-DCMAKE_PREFIX_PATH=/已有安装目录`，然后链接导出目标。
+
+```cmake
+find_package(RM27 1 CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE RM27::rm27)
+```
+
+```cpp
+#include <rm27/detector.hpp>
+#include <iostream>
+
+void inspect(rm27::Detector& detector, const cv::Mat& bgr) {
+    rm27::Timing stages{};
+    auto plates = detector.detect(bgr, rm27::Format::BGR8, rm27::Team::Both, {}, &stages);
+    for (const auto& p : plates) {
+        std::cout << rm27::name(p.team) << ' ' << rm27::name(p.label)
+                  << ' ' << p.score << ' ' << p.quad[0] << '\n';
+    }
+}
+```
+
+- 每个调用线程长期持有自己的 `rm27::Detector detector;`，实例会复用暂存区。启用内部并行时先设置 `cv::setNumThreads(2)`，构造参数用 `rm27::Config cfg;` 和 `cfg.parallel = true;`。OpenCV 线程数是进程级设置。
+- 传入整帧和非空 `cv::Rect` 做 ROI 检测，空矩形默认全图。Bayer 输入必须为 CV_8UC1，原点为红像素，像素顺序 RGGB，奇数起点向内对齐。BGR8 为 CV_8UC3。支持非连续步长。越界 ROI、非法格式会抛出异常。
+- `quad` 按左上、右上、右下、左下给出原输入坐标中的发光边中心线交点。类别为 1、3、4、7、base、outpost。相关得分、前两名分差、边响应及推断标志用于诊断，不能直接解释为概率。计时字段单位为 ms。
+- [海康接口](include/rm27/hik.hpp) 可接 MVS 的 MV_FRAME_OUT。SDK 获取帧后立即调用 `auto f = rm27::hik::fromMvs(frame, pitch);`，再调用 `auto s = rm27::hik::process(detector, f);`。填充行要给出真实字节跨度。Frame 只借用缓冲区，在 process 完成后才能由 SDK 归还。异步转交时须延长缓冲区有效期或先复制。接口记录主机收到帧之后的等待、准备和检测时间。没有设备曝光时间同步，海康实机端到端未验证。
+
+## 数据与研发
+
+```bash
+python3 tools/official.py --ids 21 11
+python3 tools/annotate.py data/official/21_5m_B7.mp4 results/demo/manual.json --step 30
+python3 tools/search.py --exe build-release/rm27_video --corners-dev --out results/demo/search.csv
+```
+
+搜索前按复现指南准备开发视频、红 3 标注和合成序列。工具只读开发源。标注工具支持缩放、四角、类别、阵营、忽略区、空帧和撤销。地址跳转使用顺序解码。历史分组及补测边界以 [AGENTS.md](AGENTS.md) 为准。Git 保留可复核的汇总、脚本及自建框标注。原片、外部手标、逐帧预测、单次耗时、图集和 MP4 留在本机，遵循各素材的使用限制。
+
+本工程基于用户提供的点阵表和独立实现。参考 [Heuristic Learning](https://trinkle23897.github.io/beating-neural-nets/)、[GKD 的前端思路及使用声明](https://github.com/GKD-RM-Lab/rm-armor27/blob/main/NOTICE.md)、[Navigator 角点定义](https://github.com/Navigator-Vision-Algorithm-Team/Armor-Detector-2027) 和 [组委会研发素材](https://bbs.robomaster.com/wiki/20204847/2320889?source=7)。没有将第三方项目源码或受限视频并入发布源码。外部资料的使用权不随本工程转让。

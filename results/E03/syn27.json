@@ -1,0 +1,74 @@
+{
+  "frames": 104,
+  "tp": 89,
+  "fp": 0,
+  "fn": 7,
+  "ignored": 0,
+  "localized": 89,
+  "precision": 1.0,
+  "recall": 0.9270833333333334,
+  "f1": 0.9621621621621622,
+  "location_recall": 0.9270833333333334,
+  "classification": 1.0,
+  "mean_iou": 0.9560366908764757,
+  "corner_points": 356,
+  "mean_corner_px": 0.9529096965219016,
+  "confusion": {
+    "red_1->red_1": 7,
+    "red_3->red_3": 7,
+    "red_4->red_4": 8,
+    "red_7->red_7": 7,
+    "red_base->red_base": 8,
+    "red_outpost->red_outpost": 8,
+    "blue_1->blue_1": 6,
+    "blue_3->blue_3": 8,
+    "blue_4->blue_4": 8,
+    "blue_7->blue_7": 7,
+    "blue_outpost->blue_outpost": 8,
+    "blue_base->blue_base": 7
+  },
+  "errors": [
+    [
+      "syn27",
+      10,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      15,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      36,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      49,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      54,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      66,
+      "FN",
+      0
+    ],
+    [
+      "syn27",
+      69,
+      "FN",
+      0
+    ]
+  ]
+}

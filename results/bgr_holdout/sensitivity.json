@@ -1,0 +1,60 @@
+{
+  "E11": {
+    "tp": 74,
+    "fp": 0,
+    "fn": 1,
+    "ignored": 0,
+    "localized": 74,
+    "precision": 1.0,
+    "recall": 0.9866666666666667,
+    "f1": 0.9932885906040269,
+    "location_recall": 0.9866666666666667,
+    "classification": 1.0,
+    "mean_iou": 0.9393781932514866,
+    "corner_points": 0,
+    "mean_corner_px": null,
+    "confusion": {
+      "red_1->red_1": 14,
+      "red_7->red_7": 16,
+      "blue_3->blue_3": 13,
+      "blue_7->blue_7": 31
+    },
+    "errors": [
+      [
+        "68_3m_B7",
+        4,
+        "FN",
+        0
+      ]
+    ]
+  },
+  "E20": {
+    "tp": 74,
+    "fp": 0,
+    "fn": 1,
+    "ignored": 0,
+    "localized": 74,
+    "precision": 1.0,
+    "recall": 0.9866666666666667,
+    "f1": 0.9932885906040269,
+    "location_recall": 0.9866666666666667,
+    "classification": 1.0,
+    "mean_iou": 0.938132188678094,
+    "corner_points": 0,
+    "mean_corner_px": null,
+    "confusion": {
+      "red_1->red_1": 14,
+      "red_7->red_7": 16,
+      "blue_3->blue_3": 13,
+      "blue_7->blue_7": 31
+    },
+    "errors": [
+      [
+        "68_3m_B7",
+        4,
+        "FN",
+        0
+      ]
+    ]
+  }
+}

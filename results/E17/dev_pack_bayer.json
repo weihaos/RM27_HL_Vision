@@ -1,0 +1,47 @@
+{
+  "tp": 68,
+  "fp": 0,
+  "fn": 4,
+  "ignored": 1,
+  "localized": 68,
+  "precision": 1.0,
+  "recall": 0.9444444444444444,
+  "f1": 0.9714285714285714,
+  "location_recall": 0.9444444444444444,
+  "classification": 1.0,
+  "mean_iou": 0.9005228462646544,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_7->red_7": 34,
+    "blue_7->blue_7": 8,
+    "red_1->red_1": 11,
+    "blue_1->blue_1": 15
+  },
+  "errors": [
+    [
+      "11_5m_R7",
+      223,
+      "FN",
+      0
+    ],
+    [
+      "46_3m_R1",
+      290,
+      "FN",
+      1
+    ],
+    [
+      "56_3m_R7",
+      748,
+      "FN",
+      1
+    ],
+    [
+      "56_3m_R7",
+      1588,
+      "FN",
+      1
+    ]
+  ]
+}

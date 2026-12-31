@@ -1,0 +1,682 @@
+{
+  "domain": "synthetic_only",
+  "seed": 270127,
+  "total": {
+    "frames": 120,
+    "boards": 216,
+    "negative_frames_with_fp": 0,
+    "tp": 194,
+    "fp": 5,
+    "fn": 22,
+    "ignored": 0,
+    "localized": 195,
+    "precision": 0.9748743718592965,
+    "recall": 0.8981481481481481,
+    "f1": 0.9349397590361446,
+    "location_recall": 0.9027777777777778,
+    "classification": 0.9948717948717949,
+    "mean_iou": 0.9670462211070455,
+    "corner_points": 776,
+    "mean_corner_px": 0.729280258141037,
+    "confusion": {
+      "blue_7->blue_7": 17,
+      "red_1->red_1": 15,
+      "red_3->red_3": 17,
+      "blue_base->blue_base": 13,
+      "red_4->red_4": 17,
+      "blue_outpost->blue_outpost": 14,
+      "red_7->red_7": 17,
+      "blue_1->blue_1": 18,
+      "blue_3->blue_3": 18,
+      "red_base->red_base": 13,
+      "blue_4->blue_4": 17,
+      "red_outpost->red_outpost": 18,
+      "red_1->red_7": 1
+    },
+    "errors": [
+      [
+        "stress",
+        6,
+        "FN",
+        0
+      ],
+      [
+        "stress",
+        8,
+        "FP",
+        "blue",
+        "1"
+      ],
+      [
+        "stress",
+        31,
+        "FN",
+        0
+      ],
+      [
+        "stress",
+        37,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        38,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        40,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        43,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        44,
+        "FN",
+        0
+      ],
+      [
+        "stress",
+        44,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        46,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        47,
+        "FN",
+        0
+      ],
+      [
+        "stress",
+        48,
+        "FN",
+        0
+      ],
+      [
+        "stress",
+        48,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        49,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        54,
+        "wrong",
+        "red_1->red_7",
+        0
+      ],
+      [
+        "stress",
+        56,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        72,
+        "FP",
+        "blue",
+        "outpost"
+      ],
+      [
+        "stress",
+        73,
+        "FP",
+        "blue",
+        "1"
+      ],
+      [
+        "stress",
+        73,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        76,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        79,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        82,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        86,
+        "FP",
+        "blue",
+        "1"
+      ],
+      [
+        "stress",
+        86,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        87,
+        "FN",
+        1
+      ],
+      [
+        "stress",
+        100,
+        "FN",
+        1
+      ]
+    ]
+  },
+  "groups": {
+    "reference": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 23,
+      "fp": 1,
+      "fn": 1,
+      "ignored": 0,
+      "localized": 23,
+      "precision": 0.9583333333333334,
+      "recall": 0.9583333333333334,
+      "f1": 0.9583333333333334,
+      "location_recall": 0.9583333333333334,
+      "classification": 1.0,
+      "mean_iou": 0.9831825999410981,
+      "corner_points": 92,
+      "mean_corner_px": 0.33487654323117005,
+      "confusion": {
+        "blue_7->blue_7": 2,
+        "red_1->red_1": 1,
+        "red_3->red_3": 2,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "red_7->red_7": 2,
+        "blue_1->blue_1": 2,
+        "blue_3->blue_3": 2,
+        "red_base->red_base": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": [
+        [
+          "stress",
+          6,
+          "FN",
+          0
+        ],
+        [
+          "stress",
+          8,
+          "FP",
+          "blue",
+          "1"
+        ]
+      ]
+    },
+    "near": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "ignored": 0,
+      "localized": 24,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "location_recall": 1.0,
+      "classification": 1.0,
+      "mean_iou": 0.9891196421089979,
+      "corner_points": 96,
+      "mean_corner_px": 0.5066927945237316,
+      "confusion": {
+        "blue_7->blue_7": 2,
+        "red_1->red_1": 2,
+        "red_3->red_3": 2,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "red_7->red_7": 2,
+        "blue_1->blue_1": 2,
+        "blue_3->blue_3": 2,
+        "red_base->red_base": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": []
+    },
+    "far": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 23,
+      "fp": 0,
+      "fn": 1,
+      "ignored": 0,
+      "localized": 23,
+      "precision": 1.0,
+      "recall": 0.9583333333333334,
+      "f1": 0.9787234042553191,
+      "location_recall": 0.9583333333333334,
+      "classification": 1.0,
+      "mean_iou": 0.9566629616940878,
+      "corner_points": 92,
+      "mean_corner_px": 0.34279611847054975,
+      "confusion": {
+        "red_1->red_1": 2,
+        "blue_7->blue_7": 2,
+        "red_3->red_3": 1,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "blue_1->blue_1": 2,
+        "red_7->red_7": 2,
+        "blue_3->blue_3": 2,
+        "red_base->red_base": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": [
+        [
+          "stress",
+          31,
+          "FN",
+          0
+        ]
+      ]
+    },
+    "motion": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 16,
+      "fp": 0,
+      "fn": 8,
+      "ignored": 0,
+      "localized": 16,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "location_recall": 0.6666666666666666,
+      "classification": 1.0,
+      "mean_iou": 0.9268173151030472,
+      "corner_points": 64,
+      "mean_corner_px": 2.1254050169442467,
+      "confusion": {
+        "red_1->red_1": 2,
+        "blue_7->blue_7": 2,
+        "red_3->red_3": 2,
+        "red_4->red_4": 1,
+        "blue_1->blue_1": 2,
+        "red_7->red_7": 2,
+        "blue_3->blue_3": 2,
+        "blue_4->blue_4": 1,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": [
+        [
+          "stress",
+          37,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          38,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          40,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          43,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          44,
+          "FN",
+          0
+        ],
+        [
+          "stress",
+          44,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          46,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          47,
+          "FN",
+          0
+        ]
+      ]
+    },
+    "dark": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 19,
+      "fp": 1,
+      "fn": 5,
+      "ignored": 0,
+      "localized": 20,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363636,
+      "location_recall": 0.8333333333333334,
+      "classification": 0.95,
+      "mean_iou": 0.9453391083751603,
+      "corner_points": 76,
+      "mean_corner_px": 1.1022704966238754,
+      "confusion": {
+        "red_3->red_3": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 1,
+        "red_7->red_7": 2,
+        "blue_1->blue_1": 2,
+        "red_base->red_base": 2,
+        "blue_3->blue_3": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2,
+        "blue_7->blue_7": 1,
+        "red_1->red_7": 1,
+        "blue_base->blue_base": 1
+      },
+      "errors": [
+        [
+          "stress",
+          48,
+          "FN",
+          0
+        ],
+        [
+          "stress",
+          48,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          49,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          54,
+          "wrong",
+          "red_1->red_7",
+          0
+        ],
+        [
+          "stress",
+          56,
+          "FN",
+          1
+        ]
+      ]
+    },
+    "bright": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "ignored": 0,
+      "localized": 24,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "location_recall": 1.0,
+      "classification": 1.0,
+      "mean_iou": 0.9843191169039008,
+      "corner_points": 96,
+      "mean_corner_px": 0.33405877689959235,
+      "confusion": {
+        "blue_7->blue_7": 2,
+        "red_1->red_1": 2,
+        "red_3->red_3": 2,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "red_7->red_7": 2,
+        "blue_1->blue_1": 2,
+        "blue_3->blue_3": 2,
+        "red_base->red_base": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": []
+    },
+    "occluded": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 20,
+      "fp": 2,
+      "fn": 4,
+      "ignored": 0,
+      "localized": 20,
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "f1": 0.8695652173913043,
+      "location_recall": 0.8333333333333334,
+      "classification": 1.0,
+      "mean_iou": 0.9420406415518047,
+      "corner_points": 80,
+      "mean_corner_px": 1.4782180174791044,
+      "confusion": {
+        "red_1->red_1": 2,
+        "blue_7->blue_7": 2,
+        "red_3->red_3": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "blue_1->blue_1": 2,
+        "red_7->red_7": 2,
+        "blue_3->blue_3": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2
+      },
+      "errors": [
+        [
+          "stress",
+          72,
+          "FP",
+          "blue",
+          "outpost"
+        ],
+        [
+          "stress",
+          73,
+          "FP",
+          "blue",
+          "1"
+        ],
+        [
+          "stress",
+          73,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          76,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          79,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          82,
+          "FN",
+          1
+        ]
+      ]
+    },
+    "glare": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 22,
+      "fp": 1,
+      "fn": 2,
+      "ignored": 0,
+      "localized": 22,
+      "precision": 0.9565217391304348,
+      "recall": 0.9166666666666666,
+      "f1": 0.9361702127659575,
+      "location_recall": 0.9166666666666666,
+      "classification": 1.0,
+      "mean_iou": 0.9814664901906077,
+      "corner_points": 88,
+      "mean_corner_px": 0.41663244693288404,
+      "confusion": {
+        "blue_7->blue_7": 2,
+        "red_1->red_1": 2,
+        "red_3->red_3": 2,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_1->blue_1": 2,
+        "blue_3->blue_3": 2,
+        "red_base->red_base": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2,
+        "blue_outpost->blue_outpost": 1,
+        "red_7->red_7": 1
+      },
+      "errors": [
+        [
+          "stress",
+          86,
+          "FP",
+          "blue",
+          "1"
+        ],
+        [
+          "stress",
+          86,
+          "FN",
+          1
+        ],
+        [
+          "stress",
+          87,
+          "FN",
+          1
+        ]
+      ]
+    },
+    "oblique": {
+      "frames": 12,
+      "boards": 24,
+      "negative_frames_with_fp": 0,
+      "tp": 23,
+      "fp": 0,
+      "fn": 1,
+      "ignored": 0,
+      "localized": 23,
+      "precision": 1.0,
+      "recall": 0.9583333333333334,
+      "f1": 0.9787234042553191,
+      "location_recall": 0.9583333333333334,
+      "classification": 1.0,
+      "mean_iou": 0.97504783293798,
+      "corner_points": 92,
+      "mean_corner_px": 0.5233029242171594,
+      "confusion": {
+        "red_1->red_1": 2,
+        "blue_7->blue_7": 2,
+        "red_3->red_3": 2,
+        "blue_base->blue_base": 2,
+        "red_4->red_4": 2,
+        "blue_outpost->blue_outpost": 2,
+        "red_7->red_7": 2,
+        "blue_1->blue_1": 2,
+        "blue_3->blue_3": 2,
+        "blue_4->blue_4": 2,
+        "red_outpost->red_outpost": 2,
+        "red_base->red_base": 1
+      },
+      "errors": [
+        [
+          "stress",
+          100,
+          "FN",
+          1
+        ]
+      ]
+    },
+    "negative": {
+      "frames": 12,
+      "boards": 0,
+      "negative_frames_with_fp": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ignored": 0,
+      "localized": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "location_recall": null,
+      "classification": null,
+      "mean_iou": null,
+      "corner_points": 0,
+      "mean_corner_px": null,
+      "confusion": {},
+      "errors": []
+    }
+  }
+}

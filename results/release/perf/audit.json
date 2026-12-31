@@ -1,0 +1,38 @@
+[
+  {
+    "path": "results/release/perf/blue.csv",
+    "groups": 2,
+    "calls": 60000,
+    "sha256": "20fad74710850a64037e34e806fefad7b069b3e14de146c181ef0a96dbf32a26"
+  },
+  {
+    "path": "results/release/perf/blue_both.csv",
+    "groups": 2,
+    "calls": 60000,
+    "sha256": "0a508d9dccd928680ed0ea83e362261278a8a9e6f9f2a2bcceae8fca62d6008a"
+  },
+  {
+    "path": "results/release/perf/long_21_5m_B7.csv",
+    "groups": 2,
+    "calls": 60000,
+    "sha256": "23353665595ad53579b445f87adc938a7b80a5c5ba76f51e38d0461c9414ce15"
+  },
+  {
+    "path": "results/release/perf/long_red-3.csv",
+    "groups": 2,
+    "calls": 60000,
+    "sha256": "727264419587b405fbfd6a8ce27183c1ec6e81aca2cfee70b1071a05a98f57d8"
+  },
+  {
+    "path": "results/release/perf/matrix.csv",
+    "groups": 16,
+    "calls": 480000,
+    "sha256": "5960f9b770ba3dac8dab804b81ab3d42d86a42c843596f7c8f194a73f47af0a2"
+  },
+  {
+    "path": "results/release/perf/offline.csv",
+    "groups": 2,
+    "calls": 60000,
+    "sha256": "fa9f13ce26b20f51c2595b74e19ba2a24699ce6e475a81f9f582a421d62ab0f5"
+  }
+]

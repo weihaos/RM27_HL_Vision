@@ -1,0 +1,22 @@
+{
+  "tp": 72,
+  "fp": 0,
+  "fn": 0,
+  "ignored": 2,
+  "localized": 72,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "location_recall": 1.0,
+  "classification": 1.0,
+  "mean_iou": 0.9170048963160701,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_7->red_7": 37,
+    "blue_7->blue_7": 8,
+    "red_1->red_1": 12,
+    "blue_1->blue_1": 15
+  },
+  "errors": []
+}

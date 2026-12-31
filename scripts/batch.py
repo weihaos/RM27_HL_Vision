@@ -10,8 +10,11 @@ p.add_argument('--ids',type=int,nargs='+')
 a=p.parse_args()
 a.output.mkdir(exist_ok=True,parents=True)
 config=json.loads(Path('configs/official_sources.json').read_text())
+reserved={r['id'] for name in ('bgr','bayer')
+          for r in json.loads(Path('configs',name+'_holdout','frames.json').read_text())}
 digest=hashlib.sha256(a.exe.read_bytes()).hexdigest()
 for row in config:
+    if row['id'] in reserved:continue  # Supplements have separate sealed inputs.
     if a.split!='all' and row['split']!=a.split:continue
     if a.ids and row['id'] not in a.ids:continue
     stem=row['name']

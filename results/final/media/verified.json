@@ -1,0 +1,20 @@
+{
+  "red-3": {
+    "frames": 898,
+    "fps": 30.0,
+    "resolution": [
+      1280,
+      720
+    ],
+    "detections": 1350
+  },
+  "21_5m_B7": {
+    "frames": 746,
+    "fps": 60.0,
+    "resolution": [
+      1280,
+      720
+    ],
+    "detections": 789
+  }
+}

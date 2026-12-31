@@ -68,7 +68,9 @@ class Editor:
     def __init__(self, args):
         self.path = args.output
         require(self.path.suffix == '.json' and self.path.resolve() != args.video.resolve(), 'choose a JSON output')
-        self.cap = cv.VideoCapture(str(args.video))
+        self.source = str(args.video)
+        self.next_frame = 0
+        self.cap = cv.VideoCapture(self.source)
         require(self.cap.isOpened(), 'unreadable source')
         self.size = np.array([int(self.cap.get(k)) for k in (cv.CAP_PROP_FRAME_WIDTH, cv.CAP_PROP_FRAME_HEIGHT)])
         self.count = int(self.cap.get(cv.CAP_PROP_FRAME_COUNT))
@@ -92,9 +94,18 @@ class Editor:
 
     def load(self, i):
         require(0 <= i < self.count, 'frame out of range')
-        self.cap.set(cv.CAP_PROP_POS_FRAMES, i)
+        # Long-GOP seeking can silently return another frame with the
+        # requested index. Decode in sequence, restarting for a backward step.
+        if i < self.next_frame:
+            self.cap.release()
+            self.cap = cv.VideoCapture(self.source)
+            self.next_frame = 0
+        while self.next_frame < i:
+            require(self.cap.grab(), f'truncated video at {self.next_frame}')
+            self.next_frame += 1
         ok, self.frame = self.cap.read()
         require(ok and round(self.cap.get(cv.CAP_PROP_POS_FRAMES)) == i + 1, f'seek failed {i}')
+        self.next_frame = i + 1
         self.i, self.active, self.history, self.changed = i, [], [], False
         self.row = deepcopy(self.saved.get(i, dict(frame=i, objects=[], ignore=[])))
         self.row.setdefault('ignore', [])

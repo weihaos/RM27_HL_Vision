@@ -1,0 +1,30 @@
+{
+  "seal": "e92177415c4dd428914d6be7ef6d8827beab784b2e8c3c9ff3bc74c02b4654ba",
+  "frames": 19478,
+  "annotated_with_prediction": 80,
+  "translated_box_tp": {
+    "-1,-1": 125,
+    "-1,0": 125,
+    "-1,1": 125,
+    "0,-1": 125,
+    "0,0": 125,
+    "0,1": 125,
+    "1,-1": 125,
+    "1,0": 125,
+    "1,1": 125
+  },
+  "legacy": {
+    "frames": 687,
+    "frames_with_outputs": 46,
+    "outputs": 51,
+    "per_class": {
+      "blue_1": 15,
+      "blue_7": 11,
+      "blue_outpost": 12,
+      "blue_4": 13
+    },
+    "inferred": 18,
+    "labelled_frames": 24,
+    "outputs_on_labelled": 1
+  }
+}

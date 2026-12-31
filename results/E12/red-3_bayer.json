@@ -1,0 +1,27 @@
+{
+  "frames": 47,
+  "tp": 65,
+  "fp": 0,
+  "fn": 1,
+  "ignored": 3,
+  "localized": 65,
+  "precision": 1.0,
+  "recall": 0.9848484848484849,
+  "f1": 0.9923664122137404,
+  "location_recall": 0.9848484848484849,
+  "classification": 1.0,
+  "mean_iou": 0.8431667322469178,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_3->red_3": 65
+  },
+  "errors": [
+    [
+      "red-3",
+      85,
+      "FN",
+      0
+    ]
+  ]
+}

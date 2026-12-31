@@ -1,0 +1,141 @@
+{
+  "frames": 520,
+  "tp": 465,
+  "fp": 5,
+  "fn": 15,
+  "ignored": 0,
+  "localized": 468,
+  "precision": 0.9893617021276596,
+  "recall": 0.96875,
+  "f1": 0.9789473684210527,
+  "location_recall": 0.975,
+  "classification": 0.9935897435897436,
+  "mean_iou": 0.9751275945444431,
+  "corner_points": 1860,
+  "mean_corner_px": 0.4572288646691726,
+  "confusion": {
+    "red_1->red_1": 40,
+    "red_3->red_3": 37,
+    "red_4->red_4": 39,
+    "red_7->red_7": 38,
+    "red_base->red_base": 38,
+    "red_outpost->red_outpost": 40,
+    "blue_1->blue_1": 39,
+    "blue_3->blue_3": 40,
+    "blue_4->blue_4": 38,
+    "blue_7->blue_7": 39,
+    "blue_base->blue_base": 38,
+    "blue_outpost->blue_outpost": 39,
+    "red_7->red_1": 2,
+    "blue_4->blue_outpost": 1
+  },
+  "errors": [
+    [
+      "syn2701",
+      45,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      63,
+      "wrong",
+      "red_7->red_1",
+      0
+    ],
+    [
+      "syn2701",
+      80,
+      "wrong",
+      "blue_4->blue_outpost",
+      0
+    ],
+    [
+      "syn2701",
+      154,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      157,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      191,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      200,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      294,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      324,
+      "FP",
+      "red",
+      "1"
+    ],
+    [
+      "syn2701",
+      327,
+      "wrong",
+      "red_7->red_1",
+      0
+    ],
+    [
+      "syn2701",
+      352,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      361,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      362,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      402,
+      "FP",
+      "blue",
+      "1"
+    ],
+    [
+      "syn2701",
+      433,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      442,
+      "FN",
+      0
+    ],
+    [
+      "syn2701",
+      484,
+      "FN",
+      0
+    ]
+  ]
+}

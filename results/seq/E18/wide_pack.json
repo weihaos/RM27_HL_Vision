@@ -1,0 +1,28 @@
+{
+  "tp": 41,
+  "fp": 0,
+  "fn": 1,
+  "ignored": 0,
+  "localized": 41,
+  "precision": 1.0,
+  "recall": 0.9761904761904762,
+  "f1": 0.9879518072289156,
+  "location_recall": 0.9761904761904762,
+  "classification": 1.0,
+  "mean_iou": 0.8995344294308762,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_3->red_3": 9,
+    "red_4->red_4": 10,
+    "blue_3->blue_3": 22
+  },
+  "errors": [
+    [
+      "08_5m_R4",
+      1358,
+      "FN",
+      1
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "dev_pack.jsonl": {
+    "identical_frames": 48,
+    "version": "E20"
+  },
+  "dev_pack_bayer.jsonl": {
+    "identical_frames": 48,
+    "version": "E17"
+  },
+  "dev_refs.jsonl": {
+    "identical_frames": 18,
+    "version": "E20"
+  },
+  "dev_refs_bayer.jsonl": {
+    "identical_frames": 18,
+    "version": "E17"
+  },
+  "more_pack.jsonl": {
+    "identical_frames": 16,
+    "version": "E20"
+  },
+  "more_pack_bayer.jsonl": {
+    "identical_frames": 16,
+    "version": "E17"
+  },
+  "val_pack.jsonl": {
+    "identical_frames": 64,
+    "version": "E20"
+  },
+  "val_pack_bayer.jsonl": {
+    "identical_frames": 64,
+    "version": "E17"
+  },
+  "wide_pack.jsonl": {
+    "identical_frames": 32,
+    "version": "E20"
+  },
+  "wide_pack_bayer.jsonl": {
+    "identical_frames": 32,
+    "version": "E17"
+  }
+}

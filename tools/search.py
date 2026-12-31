@@ -80,7 +80,7 @@ def main():
                             quick_median_ms=ms,utility=utility))
     rows.sort(key=lambda x:-x['utility'])
     with args.out.open('w') as f:
-        writer=csv.DictWriter(f,fieldnames=rows[0])
+        writer=csv.DictWriter(f,fieldnames=rows[0],lineterminator="\n")
         writer.writeheader();writer.writerows(rows)
     print('Dev configurations',len(rows),'best',rows[0])
 

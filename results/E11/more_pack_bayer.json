@@ -1,0 +1,33 @@
+{
+  "tp": 25,
+  "fp": 0,
+  "fn": 2,
+  "ignored": 0,
+  "localized": 25,
+  "precision": 1.0,
+  "recall": 0.9259259259259259,
+  "f1": 0.9615384615384616,
+  "location_recall": 0.9259259259259259,
+  "classification": 1.0,
+  "mean_iou": 0.9158664523041946,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_4->red_4": 13,
+    "blue_4->blue_4": 12
+  },
+  "errors": [
+    [
+      "29_2m_R4",
+      2536,
+      "FN",
+      0
+    ],
+    [
+      "38_2m_B4",
+      1752,
+      "FN",
+      1
+    ]
+  ]
+}

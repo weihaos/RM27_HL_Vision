@@ -1,0 +1,26 @@
+{
+  "frames": 24,
+  "tp": 0,
+  "fp": 1,
+  "fn": 0,
+  "ignored": 0,
+  "localized": 0,
+  "precision": 0.0,
+  "recall": null,
+  "f1": 0.0,
+  "location_recall": null,
+  "classification": null,
+  "mean_iou": null,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {},
+  "errors": [
+    [
+      "legacy_bars",
+      435,
+      "FP",
+      "blue",
+      "1"
+    ]
+  ]
+}

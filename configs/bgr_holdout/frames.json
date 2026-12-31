@@ -1,0 +1,352 @@
+[
+  {
+    "id": 45,
+    "name": "45_3m_R1",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/1号/2.mp4",
+    "original": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "1996000/33267",
+      "nb_frames": 1996,
+      "sha256": "e86c8f8fb2e86b1555d1fa116d09d7aaaf9274565e167cba765583a7496ed8a0"
+    },
+    "original_split": "dev",
+    "split": "bgr_holdout",
+    "prior_access": "first24",
+    "decoder": "cpu",
+    "copy_sha256": "cd1b90b29229160fabfa4146a7620c5503cf4f2cba201d4fa8f88af7bd29d89b",
+    "frames": [
+      {
+        "frame": 0,
+        "source_frame": 122,
+        "bgr24_sha256": "c69d1e94a2a0683a6e98bf637c00835f47b031592ab92984b6679dffb44ee26c"
+      },
+      {
+        "frame": 1,
+        "source_frame": 319,
+        "bgr24_sha256": "ae3e49c4ad21cdbbc0f446e4cfefdeb94f78f2972106f178cc10027f2264f40a"
+      },
+      {
+        "frame": 2,
+        "source_frame": 517,
+        "bgr24_sha256": "2564866600e4d28641342b7b28f3c1c0105c4a7e4fb70f2bdd63a5f05c42dae0"
+      },
+      {
+        "frame": 3,
+        "source_frame": 714,
+        "bgr24_sha256": "a66a08fc7eb12e445e5983d031dc9c91c33b589b833a837fadc77ce5c2e16045"
+      },
+      {
+        "frame": 4,
+        "source_frame": 911,
+        "bgr24_sha256": "65330b7cdbe0cc68a2202a2b22d57174bee87799ebb8c9bb5579a9cc1c36d4f7"
+      },
+      {
+        "frame": 5,
+        "source_frame": 1108,
+        "bgr24_sha256": "1aa97027bc256a0ba05c1931e593fe510fe25c476e98280aef827ce9806a09db"
+      },
+      {
+        "frame": 6,
+        "source_frame": 1305,
+        "bgr24_sha256": "ea669ac10ed943561c3e2008532d849f7cde7d8326e5c1c64b9fda54ed84b7f7"
+      },
+      {
+        "frame": 7,
+        "source_frame": 1503,
+        "bgr24_sha256": "d67f2cb20176596173c58885649f31f01fd28b34a627a4bf9e6acd5579013409"
+      },
+      {
+        "frame": 8,
+        "source_frame": 1700,
+        "bgr24_sha256": "401270d959e923d1e64cbdd00e704614d46d5fe56384e9a9060f778b448bdf8d"
+      },
+      {
+        "frame": 9,
+        "source_frame": 1897,
+        "bgr24_sha256": "4c21d3e9d961f9e58e1e3c92f1b37c8f99db84abe65b4cc94d5c1bc96b6cbf3f"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "name": "54_3m_R7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/红方/7号/1.mp4",
+    "original": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "808000/6733",
+      "nb_frames": 2424,
+      "sha256": "2c6d23fcb75cf8ac81148b08f4c35d87f09c0ef71647f80dab5958581b7f126f"
+    },
+    "original_split": "dev",
+    "split": "bgr_holdout",
+    "prior_access": "first24",
+    "decoder": "vaapi",
+    "copy_sha256": "e3a120daeee8811150deaa5b9933ece5e757fbc4ebce14c37f9b8ca5546ee302",
+    "frames": [
+      {
+        "frame": 0,
+        "source_frame": 144,
+        "bgr24_sha256": "dcf6d39d4a05457a86cf21d3fd3bfb462f66a4bf0d5fcc962f4a4bc3a77c9fce"
+      },
+      {
+        "frame": 1,
+        "source_frame": 384,
+        "bgr24_sha256": "f0e4f69e11cd23acbebed3b91da2b557f64c091ab3ea6afebf96eb66de52de78"
+      },
+      {
+        "frame": 2,
+        "source_frame": 624,
+        "bgr24_sha256": "cd0838009a114f5f6e63979e7d585a158b5364cc7067b68a7ceaba2888166050"
+      },
+      {
+        "frame": 3,
+        "source_frame": 864,
+        "bgr24_sha256": "455ca0073204d4a3c63abb2e1a53d8c3c54f8407abaf9fcd54fa538623927a35"
+      },
+      {
+        "frame": 4,
+        "source_frame": 1104,
+        "bgr24_sha256": "f2c451aa4b4a539ef4250ccc53360ad15f2128a8237d0d495f3ba5d34dd5c1cb"
+      },
+      {
+        "frame": 5,
+        "source_frame": 1344,
+        "bgr24_sha256": "e278dd2cf615046c788c25d08edd788e894fcb86926ec4a931bff78083561e9c"
+      },
+      {
+        "frame": 6,
+        "source_frame": 1584,
+        "bgr24_sha256": "11489c93a40240e77fe7253eb572627e020486147362e83af7fb855e6d56cee7"
+      },
+      {
+        "frame": 7,
+        "source_frame": 1824,
+        "bgr24_sha256": "ec59390b7bafed6ab15a4016957f5335a194cc8d894f5d0a1eadc0810f571c77"
+      },
+      {
+        "frame": 8,
+        "source_frame": 2064,
+        "bgr24_sha256": "9a2dfe59e2e8d414f82d87fefd1a64d06767fba093173ccfbccbde9791cff7ff"
+      },
+      {
+        "frame": 9,
+        "source_frame": 2304,
+        "bgr24_sha256": "6635383a6b34bca2a5cc3104f59e9b6ae271534b9333937ce094cd54921dbe24"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "name": "62_3m_B3",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/3号/1.mp4",
+    "original": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "154260000/1284287",
+      "nb_frames": 3428,
+      "sha256": "f71e3af4cbf128436af60f4636ec8b8eac5c74153aa0a6145b0c8cfc01582286"
+    },
+    "original_split": "dev",
+    "split": "bgr_holdout",
+    "prior_access": "first24",
+    "decoder": "vaapi",
+    "copy_sha256": "a9b6c29fb827745645931ad820de39d508e02ea1c0c7b1bc4161c500f8f5d0f6",
+    "frames": [
+      {
+        "frame": 0,
+        "source_frame": 194,
+        "bgr24_sha256": "6cd45700db4b4cd69c33d36a6f7c6bcb5235a70c2fdc03b69d222048bf25f1eb"
+      },
+      {
+        "frame": 1,
+        "source_frame": 534,
+        "bgr24_sha256": "63ba3a07b42ff3f4f0149fc6e3d38bbdde77a2848f84a8dd89213bb65f293f56"
+      },
+      {
+        "frame": 2,
+        "source_frame": 875,
+        "bgr24_sha256": "1672ece82cc3d29b1a20e84dd8e356875045f2dea88f08d744aeb03d1158b937"
+      },
+      {
+        "frame": 3,
+        "source_frame": 1215,
+        "bgr24_sha256": "59292200cca6208dcb57ec029a34f53e40238568ac4c8be12565dc16bc2d47fb"
+      },
+      {
+        "frame": 4,
+        "source_frame": 1555,
+        "bgr24_sha256": "d908815978fe76c0857e9a5978cd39caf7a3ec6fc0bd9ed341e93ecb71f761b9"
+      },
+      {
+        "frame": 5,
+        "source_frame": 1896,
+        "bgr24_sha256": "d6f449f4518a47a0dfcf8c726dff79ba31bdc550315c7f4e7a868a6412140edf"
+      },
+      {
+        "frame": 6,
+        "source_frame": 2236,
+        "bgr24_sha256": "6be370134d6640dbfcac1653bd3921c793e593db7cb8bca82919f49efdf519b9"
+      },
+      {
+        "frame": 7,
+        "source_frame": 2577,
+        "bgr24_sha256": "0e5c043b7867c707755e73966a08ed8a90c42d0b7487dd6e8c44291a425dda29"
+      },
+      {
+        "frame": 8,
+        "source_frame": 2917,
+        "bgr24_sha256": "14d30531731afde97adb469d67a8feecfea4189af67613676456a67478d878a8"
+      },
+      {
+        "frame": 9,
+        "source_frame": 3257,
+        "bgr24_sha256": "ca16edb2a09273cccd9b4e5d700f140897394121401a3d35a5d20dc223ac9f63"
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "name": "68_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/1.mp4",
+    "original": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "3005000/25041",
+      "nb_frames": 3005,
+      "sha256": "1852b2a4505e2fd1f964a6b396db8728e28e14cd3f523daa535dffd7068c62fa"
+    },
+    "original_split": "dev",
+    "split": "bgr_holdout",
+    "prior_access": "first24",
+    "decoder": "vaapi",
+    "copy_sha256": "e73959ae6e566ce3a925bb31c6398c02ab96ed01b9c3d1a11a8197d225992426",
+    "frames": [
+      {
+        "frame": 0,
+        "source_frame": 173,
+        "bgr24_sha256": "817376d2825d7e4289c4ec8020a510f66916757c42409704a6644b0a2921e275"
+      },
+      {
+        "frame": 1,
+        "source_frame": 471,
+        "bgr24_sha256": "b4c2a1d3fd2e960195c33258fac5f1c4b7b4436d09a7415aa6b1adcd443ae834"
+      },
+      {
+        "frame": 2,
+        "source_frame": 769,
+        "bgr24_sha256": "99d550eafa8d754b70aed3722bdb0abdab83025535d7e1c0b498549ff084c009"
+      },
+      {
+        "frame": 3,
+        "source_frame": 1067,
+        "bgr24_sha256": "eba32ead1b2bd747f7e34664e60158ad772e8b362b63191ffe88b0b6492e9560"
+      },
+      {
+        "frame": 4,
+        "source_frame": 1365,
+        "bgr24_sha256": "2d0158c41515c557b331479e30dbc5f8b5d4a466d51a1e00df1bfe1060ec3fee"
+      },
+      {
+        "frame": 5,
+        "source_frame": 1663,
+        "bgr24_sha256": "d6ebf96eed9255dfa99dea60cf43f8ab9d94bd406ef3a2b95420a29ce4111444"
+      },
+      {
+        "frame": 6,
+        "source_frame": 1961,
+        "bgr24_sha256": "ad92ca3cc7518b13d3371a88d09bae76706943cca599c995ba468dcf8478da12"
+      },
+      {
+        "frame": 7,
+        "source_frame": 2259,
+        "bgr24_sha256": "8126f82dcc5c102c74fd4d038a7f7e952f1c32aad6dae2dbefafda6822d34703"
+      },
+      {
+        "frame": 8,
+        "source_frame": 2557,
+        "bgr24_sha256": "b30cc3b51bcbceb760e0568ebfaab067492d9ba70b81e41a94e0b7fd1495e559"
+      },
+      {
+        "frame": 9,
+        "source_frame": 2855,
+        "bgr24_sha256": "4162f5885be4801acf69f4b2cfc272ac5600670f481c243bf56a3d519ceda962"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "name": "69_3m_B7",
+    "member": "新装甲板视频素材-无声音/焦距24mm、距离≈3m、相机高度≈60cm平视/蓝方/7号/2.mp4",
+    "original": {
+      "codec_name": "hevc",
+      "width": 3840,
+      "height": 2160,
+      "avg_frame_rate": "537500/4479",
+      "nb_frames": 2150,
+      "sha256": "1c1b13c4a0498c9e8620b4a851276edffc3e0c9312cac6be2f537ac5602679ca"
+    },
+    "original_split": "dev",
+    "split": "bgr_holdout",
+    "prior_access": "first24",
+    "decoder": "vaapi",
+    "copy_sha256": "a5b9477cb26d02c52685a9bb5f0cf0de43783b54cac87b94d3ad43d9298eda33",
+    "frames": [
+      {
+        "frame": 0,
+        "source_frame": 130,
+        "bgr24_sha256": "fc60217820a92cb4819db3fbf40463eea1c3d7683636c80e68c3ab701b9bb296"
+      },
+      {
+        "frame": 1,
+        "source_frame": 342,
+        "bgr24_sha256": "20a9157d6f03d490c2e35a69d5e263c0e246a57aa72150475ab8c91bf4702fbe"
+      },
+      {
+        "frame": 2,
+        "source_frame": 555,
+        "bgr24_sha256": "59855e098d84f1aa6a27d19010c4168c739c01cc14a4bb6702c69ec3f1ab55bd"
+      },
+      {
+        "frame": 3,
+        "source_frame": 768,
+        "bgr24_sha256": "01ca452a1b3b9cb1b16a560c0d4216b2f5034024297c75c31a24fb8441a3ae83"
+      },
+      {
+        "frame": 4,
+        "source_frame": 980,
+        "bgr24_sha256": "66249e2e452c873fd072d726007386fcea4e6126e4b4cc4e842a298184f54d0f"
+      },
+      {
+        "frame": 5,
+        "source_frame": 1193,
+        "bgr24_sha256": "8a87e9412299d64a5cd307ddb08c9ba4ae1ad11e9b62d4f00e926c95127ac9d4"
+      },
+      {
+        "frame": 6,
+        "source_frame": 1405,
+        "bgr24_sha256": "f42d7a47ee930f3a7344dbcfa4f3ea7cf3a8e7d7275074f1f00f3e2b920ececd"
+      },
+      {
+        "frame": 7,
+        "source_frame": 1618,
+        "bgr24_sha256": "c9774723a9c9bb6e1c00b72020978561ab45b10927afa92333e0369189c1e84e"
+      },
+      {
+        "frame": 8,
+        "source_frame": 1831,
+        "bgr24_sha256": "15a81a264a88ce57467d40f600f67665fef87f6fec7735e1199f662af906e4b8"
+      },
+      {
+        "frame": 9,
+        "source_frame": 2043,
+        "bgr24_sha256": "fc69116e0061da6b9ad661a6bb8734e59af615bcfdbe501a98af89b804093d44"
+      }
+    ]
+  }
+]

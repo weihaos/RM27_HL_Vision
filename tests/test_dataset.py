@@ -41,11 +41,14 @@ class DatasetTest(unittest.TestCase):
             out = root / 'annotations.json'
             writer = cv.VideoWriter(str(video), cv.VideoWriter_fourcc(*'MJPG'), 25, (64, 64))
             self.assertTrue(writer.isOpened())
-            for _ in range(3):
-                writer.write(np.zeros((64, 64, 3), np.uint8))
+            for i in range(3):
+                writer.write(np.full((64, 64, 3), 80*i, np.uint8))
             writer.release()
             args = SimpleNamespace(video=video, output=out, team='red', label='3', frame=0, step=1)
             session = Editor(args)
+            for idx in (2, 0, 1, 1, 0):
+                session.load(idx)
+                self.assertLess(abs(session.frame.mean()-80*idx), 2)
             session.key('t')
             session.key('o')
             session.mouse(cv.EVENT_MOUSEWHEEL, 30, 30, 120 << 16, None)

@@ -4,7 +4,8 @@ import cv2
 import json
 import numpy as np
 
-out=Path('results/final/media')
+import sys
+out=Path(sys.argv[1] if len(sys.argv)>1 else 'results/final/media')
 checks={}
 for name in ('red-3','21_5m_B7'):
     v=cv2.VideoCapture(str(out/(name+'.mp4')))

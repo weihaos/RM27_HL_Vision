@@ -1,0 +1,27 @@
+{
+  "tp": 26,
+  "fp": 0,
+  "fn": 1,
+  "ignored": 0,
+  "localized": 26,
+  "precision": 1.0,
+  "recall": 0.9629629629629629,
+  "f1": 0.9811320754716981,
+  "location_recall": 0.9629629629629629,
+  "classification": 1.0,
+  "mean_iou": 0.9193075763869747,
+  "corner_points": 0,
+  "mean_corner_px": null,
+  "confusion": {
+    "red_4->red_4": 14,
+    "blue_4->blue_4": 12
+  },
+  "errors": [
+    [
+      "38_2m_B4",
+      1752,
+      "FN",
+      1
+    ]
+  ]
+}
