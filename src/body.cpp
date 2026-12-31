@@ -23,6 +23,7 @@ struct Match {
     const Observation* obs=nullptr;
     int slot=0;
     double cost=std::numeric_limits<double>::infinity();
+    double angle_bias=0;
 };
 struct Matches {
     Match first, second;
@@ -35,7 +36,7 @@ cv::Vec3d offset(double theta, double radius) {
 cv::Vec3d position(const State& x) { return {x[0],x[1],x[2]}; }
 
 // Constant-velocity prior. Radius evolves much more slowly than the center.
-void propagate(State& x, Cov& p, double dt, bool uncertain) {
+void propagate(State& x, Cov& p, double dt) {
     Cov f=Cov::eye();
     for (int i=0;i<3;++i) f(i,i+3)=dt;
     f(PHASE,RATE)=dt;
@@ -47,8 +48,8 @@ void propagate(State& x, Cov& p, double dt, bool uncertain) {
         p(i,i)+=a*a; p(j,j)+=b*b;
         p(i,j)+=a*b; p(j,i)+=a*b;
     };
-    accelerate(0,3,uncertain ? .6 : 1.0); accelerate(1,4,.6); accelerate(2,5,1.6);
-    accelerate(PHASE,RATE,uncertain ? 25. : 18.);
+    accelerate(0,3,1.0); accelerate(1,4,.6); accelerate(2,5,1.6);
+    accelerate(PHASE,RATE,18.);
     p(RADIUS,RADIUS)+=sq(.001)*dt;
 }
 
@@ -65,13 +66,13 @@ bool correct(State& x, Cov& p, const Match& match, double prior) {
     h(1,1)=1; h(1,2)=-v; h(1,PHASE)=-v*r*s; h(1,RADIUS)=v*c;
     h(2,2)=1; h(2,PHASE)=r*s; h(2,RADIUS)=-c;
     h(3,PHASE)=1;
-    const cv::Vec4d residual{u*pt[2]-pt[0],v*pt[2]-pt[1],o.pos[2]-pt[2],wrap(o.heading-a)};
+    const cv::Vec4d residual{u*pt[2]-pt[0],v*pt[2]-pt[1],o.pos[2]-pt[2],wrap(o.heading+match.angle_bias-a)};
     const double k=1+.5*o.error;
     const double lateral=(.006+.0015*o.pos[2])*k;
     // Near head-on, mirror IPPE roots can have nearly equal residuals.
     // Allow displacement of the plate center to inform phase in that case.
     const double incidence=std::abs(std::sin(o.heading+std::atan(u)));
-    const double angular=o.ambiguous ? .13+1.7*sq(std::max(0.,1.-incidence/.60)) : .14;
+    const double angular=o.ambiguous ? .13+.34*std::max(0.,1.-incidence/.55) : .14;
     const auto noise=cv::Matx44d::diag(cv::Vec4d{
         sq(lateral),sq(lateral*1.3),sq(.035*o.pos[2]*k),sq(angular*k)});
     const auto ph=p*h.t();
@@ -189,11 +190,11 @@ struct BodyTracker::Impl {
         double a=first.heading;
         if (m.second.obs) a+=.5*wrap(m.second.obs->heading-quarter-a);
         else if (first.ambiguous) {
-            // At grazing differences in reprojection error the two normals
-            // disagree on the sign of the tilt. Use the viewing axis as a
-            // symmetric prior only for nearly front-on initialization.
             const double front=-std::atan2(first.pos[0],first.pos[2]);
-            if (std::abs(wrap(a-front))<.25) a=front;
+            if (std::abs(wrap(a-front))<.25) {
+                m.first.angle_bias=wrap(front-a);
+                a=front;
+            }
         }
         auto center=first.pos-offset(a,r);
         if (m.second.obs) center=(center+m.second.obs->pos-offset(a+quarter,r))*.5;
@@ -225,6 +226,19 @@ struct BodyTracker::Impl {
         }
         Matches m;
         for (const auto& s:slots) if (s.cost<m.first.cost) m.first=s;
+        // For a nearly face-on single panel both normals can be equally
+        // plausible. Marginalize the mirror branch instead of hard-switching it.
+        if (m.first.obs && m.first.obs->ambiguous) {
+            const auto& best=*m.first.obs;
+            const double phase=x[PHASE]+quarter*m.first.slot;
+            for (const auto& other:obs) {
+                if (&other==&best || other.index!=best.index) continue;
+                const double gap=wrap(other.heading-best.heading);
+                if (std::abs(gap)>.95) continue;
+                const double delta=(sq(wrap(other.heading-phase))-sq(wrap(best.heading-phase)))/(.18*.18*2);
+                m.first.angle_bias=gap/(1.+std::exp(delta));
+            }
+        }
         return m;
     }
 
@@ -237,8 +251,7 @@ struct BodyTracker::Impl {
         if (time-seen>cfg.max_gap_s) state=BodyState::Lost;
         Matches m;
         if (state!=BodyState::Lost) {
-            const bool uncertain=obs.size()==2 && obs[0].index==obs[1].index;
-            propagate(x,p,time-last,uncertain);
+            propagate(x,p,time-last);
             m=associate(ds,time-seen);
         } else {
             m=initialize(ds);

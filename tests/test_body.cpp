@@ -79,6 +79,32 @@ int main() try {
         if (i>100) check(std::abs(a->omega_rad_s-3)<.05 && cv::norm(a->center_m-center)<.01,
                          "angular velocity or center inconsistent");
     }
+    tracker.reset();
+    // A pair in which both lower-reprojection roots have reflected yaw.
+    Frame mirrored;
+    mirrored.add(-.67,center);
+    mirrored.add(CV_PI/2-.67,center);
+    for (auto& p:mirrored.ps) {
+        p.orientation_ambiguous=true;
+        p.alternate=p.best;
+        p.alternate->rms_px=.15;
+        p.best->R_camera_from_plate(0,2)*=-1;
+        p.best->R_camera_from_plate(2,0)*=-1;
+    }
+    a=tracker.update(0,mirrored.ds,mirrored.ps);
+    check(a && a->count==2 && cv::norm(a->center_m-center)<1e-5, "mirror consistency");
+    tracker.reset();
+    for (int i=0;i<240;++i) {
+        const double phase=.43+(i<=120 ? i : 240-i)*.10;
+        Frame turn;
+        for (int j=0;j<4;++j) {
+            const double t=phase+j*CV_PI/2;
+            if (std::cos(t)>.32) turn.add(t,center);
+        }
+        a=tracker.update(i/60.,turn.ds,turn.ps);
+        if (i>180) check(a && std::abs(a->omega_rad_s+6)<.15 &&
+                          cv::norm(a->center_m-center)<.02, "recover after reversal");
+    }
     return 0;
 } catch (const std::exception& e) {
     std::cerr<<e.what()<<'\n';
