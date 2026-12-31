@@ -109,8 +109,23 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     }
                 }
             }
+            // Transfer the local high-frequency residual of the native
+            // emitter color to interpolated green sites. Never read outside
+            // the patch or use a sample of the opposite CFA phase.
+            if(raw && patch.rows>38){
+                const int phase=red?0:1;
+                for(int i=2+phase;i<patch.rows-2;i+=2){
+                    auto out=m.light.ptr(i);
+                    auto t=src.ptr(y+i-2)+x,u=src.ptr(y+i)+x,v=src.ptr(y+i+2)+x;
+                    for(int j=2+phase;j<patch.cols-2;j+=2){
+                        int high=4*u[j]-u[j-2]-u[j+2]-t[j]-v[j];
+                        out[j]=cv::saturate_cast<uchar>(out[j]+high/16);
+                    }
+                }
+            }
             Quad q;
-            if(peak<(raw?64:73) || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
+            int floor=raw && patch.rows<=42 ? std::max(26,cfg.threshold-14) : cfg.threshold;
+            if(peak<(raw?60:73) || !initialize(m.signal,std::max(floor,peak*2/5),q)) continue;
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);
