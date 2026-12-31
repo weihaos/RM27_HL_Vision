@@ -1,4 +1,5 @@
 #include "scan.hpp"
+#include "mosaic.hpp"
 #include "classify.hpp"
 #include "candidates.hpp"
 #include <chrono>
@@ -50,11 +51,16 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
     cv::Mat src=image(roi);
     auto& m=*impl_;
     auto cfg=m.cfg;
+    if(raw) cfg.threshold=std::max(46,cfg.threshold);
     int step=raw?((cfg.stride+1)&~1):cfg.stride;
     m.red.create(src.rows/step,src.cols/step,CV_8U);
     m.blue.create(m.red.size(),CV_8U);
     auto process=[&](const cv::Range& r){
         scan(src,format,team,cfg.threshold,step,m.red,m.blue,r.start,r.end);
+        if(raw){
+            if(team!=Team::Blue) suppressAliases(src,m.red,step,true,cfg.threshold,r.start,r.end);
+            if(team!=Team::Red) suppressAliases(src,m.blue,step,false,cfg.threshold,r.start,r.end);
+        }
     };
     if(cfg.parallel) cv::parallel_for_(cv::Range(0,m.red.rows),process,4);
     else process(cv::Range(0,m.red.rows));
@@ -85,12 +91,31 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 for(int j=0;j<patch.cols;++j,s+=3){
                     int diff=int(s[red?2:0])-std::max(s[1],s[red?0:2]);
                     peak=std::max(peak,diff);
-                    o[j]=std::max(0,diff);
-                    l[j]=(o[j]*3+int(s[1])*3)/5;
+                    o[j]=raw ? std::clamp(diff+48,0,255) : std::max(0,diff);
+                    if(!raw) l[j]=(o[j]*3+int(s[1])*3)/5;
+                }
+            }
+            if(raw){
+                // Filter the signed opponent signal before fitting the mask.
+                cv::GaussianBlur(m.signal,m.signal,{3,3},0,0,cv::BORDER_DEFAULT|cv::BORDER_ISOLATED);
+                peak=0;
+                for(int row=0;row<patch.rows;++row){
+                    const auto s=patch.ptr(row),o=m.signal.ptr(row);
+                    auto light=m.light.ptr(row);
+                    for(int j=0;j<patch.cols;++j){
+                        o[j]=std::max(0,int(o[j])-48);
+                        peak=std::max(peak,int(o[j]));
+                        light[j]=(3*o[j]+4*int(s[j*3+1])+s[j*3+(red?2:0)]+4)/8;
+                    }
                 }
             }
             Quad q;
-            if(peak<73 || !initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)) continue;
+            if(peak<(raw?64:73)) continue;
+            if(!initialize(m.signal,std::max(cfg.threshold,peak*2/5),q)){
+                // Residual isolated chroma spikes can distort the convex hull.
+                // Keep a second contour only if the brighter core is consistent.
+                if(!raw || peak<100 || !initialize(m.signal,peak*3/5,q)) continue;
+            }
             lap(t.geometry);
             const Quad initial=q;
             q=refine(m.light,q);
@@ -106,6 +131,14 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                 d.margin>=.04f && d.rail>=.38f;
             if(tiny && (d.score<.66f || d.margin<.065f)) reliable=false;
             if(width/height<.72f && d.score<.67f) reliable=false;
+            // A highly correlated but phase-ambiguous sample must also
+            // resemble the same code at the neighboring scale.
+            if(raw && !reliable && tiny && width>=12 && d.score>.79f && d.margin>.042f && d.rail>.54f){
+                Quad inner;
+                for(int j=0;j<4;++j) inner[j]=q[j]*.965f+q[j^2]*.035f;
+                auto c=phaseMatch(m.light,inner,color);
+                reliable=c.label==d.label && c.score>.72f && c.margin>.055f;
+            }
             if(!reliable && initRatio<.92f && initRatio>.20f && peak>=95) {
                 // Three-sided panels. A missing rail can pull the fit onto a stroke.
                 // For unresolved LED spacing, regularize the hull toward the fitted
@@ -160,6 +193,27 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
                     if(rank<.69f) adjust(q,.48f);
                 }
                 reliable=rank>(tiny?.69f:.759f) && (!tiny || d.margin>.10f);
+            }
+            if(raw && !reliable && peak>105 && height<55 && width<1.4f*height){
+                // Probe the upper and lower covers of the ridge with a
+                // simple affine prior instead of using one noisy vertex.
+                Quad box;
+                if(initialize(m.signal,peak*3/5,box)){
+                    const P center=(box[0]+box[1]+box[2]+box[3])*.25f;
+                    const P dx=(box[1]+box[2]-box[0]-box[3])*.25f;
+                    const P dy=(box[2]+box[3]-box[0]-box[1])*.25f;
+                    float rank=.825f;
+                    for(float scale : {.88f,1.f,1.20f}) {
+                        P a=dx*scale,b=dy*.94f;
+                        Quad alt{center-a-b,center+a-b,center+a+b,center-a+b};
+                        if(aspect(alt)<.35f) continue;
+                        auto h=phaseMatch(m.light,alt,color);
+                        float merit=h.score+.32f*h.margin;
+                        if(h.rail>.42f && h.margin>.08f && merit>rank){
+                            d=h;d.inferred=true;reliable=true;rank=merit;
+                        }
+                    }
+                }
             }
             lap(t.classify);
             float ratio=aspect(d.quad);
