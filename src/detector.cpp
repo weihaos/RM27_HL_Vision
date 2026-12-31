@@ -1,5 +1,6 @@
 #include "scan.hpp"
 #include "classify.hpp"
+#include "candidates.hpp"
 #include <chrono>
 #include <stdexcept>
 namespace rm27 {
@@ -12,7 +13,8 @@ const char* name(Label k){
 
 struct Detector::Impl {
     Config cfg;
-    cv::Mat red,blue,signal,light,bgr;
+    Candidates components;
+    cv::Mat red,blue,signal,light,bgr,arena;
     explicit Impl(Config c):cfg(c){
         if(c.stride<1 || c.stride>4 || c.threshold<1 || c.threshold>254)
             throw std::invalid_argument("bad scan configuration");
@@ -60,20 +62,21 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
         if(team!=Team::Both && color!=team) continue;
         bool red=color==Team::Red;
         cv::Mat& mask=red?m.red:m.blue;
-        std::vector<std::vector<cv::Point>> contours;
-        cv::dilate(mask,mask,cv::Mat(),cv::Point(-1,-1),std::max(1,3/step));
-        cv::findContours(mask,contours,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_SIMPLE);
+        const auto& boxes=m.components.extract(mask,step);
         lap(t.candidates);
-        for(auto& c:contours){
-            cv::Rect b=cv::boundingRect(c);
-            if(b.height*step<11 || b.width*step<6 || b.width>2.3*b.height || b.width<.13*b.height) continue;
+        for(auto b:boxes){
+            if(b.height*step<13 || b.width*step<10 || b.width>2.3*b.height || b.width<.13*b.height) continue;
             int x=std::max(0,b.x*step-4)&~1,y=std::max(0,b.y*step-4)&~1;
             int w=std::min(src.cols,(b.x+b.width)*step+6)-x,h=std::min(src.rows,(b.y+b.height)*step+6)-y;
             cv::Rect crop{x,y,raw?w&~1:w,raw?h&~1:h};
             cv::Mat patch=src(crop);
             if(raw){ cv::cvtColor(patch,m.bgr,cv::COLOR_BayerBG2BGR); patch=m.bgr; }
-            m.signal.create(patch.size(),CV_8U);
-            m.light.create(patch.size(),CV_8U);
+            // Allocate a single reusable scratch arena for both planes.
+            if(m.arena.rows<2*h || m.arena.cols<w)
+                m.arena.create(std::max(2*h,m.arena.rows),std::max(w,m.arena.cols),CV_8U);
+            m.signal=m.arena(cv::Rect(0,0,patch.cols,patch.rows));
+            m.light=m.arena(cv::Rect(0,h,patch.cols,patch.rows));
+
             int peak=0;
             for(int row=0;row<patch.rows;++row){
                 auto s=patch.ptr(row),o=m.signal.ptr(row),l=m.light.ptr(row);
@@ -89,6 +92,10 @@ std::vector<Detection> Detector::detect(const cv::Mat& image,Format format,Team 
             lap(t.geometry);
             q=refine(m.light,q);
             lap(t.refine);
+            float width=.5f*(length(q[1]-q[0])+length(q[2]-q[3]));
+            float height=.5f*(length(q[2]-q[1])+length(q[3]-q[0]));
+            if(width<8 || height<11 || (width<12 && height>2.3f*width)) continue;
+            lap(t.geometry);
             auto d=classify(m.light,q,color);
             lap(t.classify);
             float ratio=aspect(q);

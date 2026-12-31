@@ -21,7 +21,7 @@ struct Timing { // milliseconds, per call
 struct Config {
     int threshold=48;
     float minScore=.6f, minMargin=.04f, minRail=.38f;
-    int stride=2;
+    int stride=4;
     bool parallel=false;
 };
 class Detector {
