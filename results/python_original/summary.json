@@ -1,0 +1,18 @@
+{
+  "frames": 898,
+  "width": 1280,
+  "height": 720,
+  "fps": 30.0,
+  "by_count": {
+    "1": 553,
+    "2": 345
+  },
+  "labels": {
+    "red_3": 1242,
+    "red_7": 1
+  },
+  "median_detector_ms": 7.029829001112375,
+  "p95_detector_ms": 8.428092697431566,
+  "elapsed_s": 7.079444893999607,
+  "video_exported": false
+}

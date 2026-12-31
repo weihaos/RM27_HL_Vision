@@ -1,0 +1,11 @@
+/build*/
+/data/
+__pycache__/
+*.mp4
+*.avi
+*.png
+*.jpg
+*.jpeg
+*.npy
+*.jsonl
+*.raw

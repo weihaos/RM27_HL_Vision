@@ -1,0 +1,5 @@
+dev baseline {"tp": 35, "fp": 0, "fn": 2, "ignored": 1, "precision": 1.0, "recall": 0.9459459459459459, "f1": 0.9722222222222222, "mean_iou": 0.8789364613638846, "errors": [[119, "FN", 0], [442, "FN", 1]]}
+dev final {"tp": 37, "fp": 0, "fn": 0, "ignored": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0, "mean_iou": 0.882822304168472, "errors": []}
+test baseline {"tp": 28, "fp": 0, "fn": 1, "ignored": 0, "precision": 1.0, "recall": 0.9655172413793104, "f1": 0.9824561403508771, "mean_iou": 0.8602745435182602, "errors": [[662, "FN", 0]]}
+test final {"tp": 27, "fp": 0, "fn": 2, "ignored": 0, "precision": 1.0, "recall": 0.9310344827586207, "f1": 0.9642857142857143, "mean_iou": 0.8553149883237922, "errors": [[544, "FN", 1], [662, "FN", 0]]}
+{'positives': 480, 'matched': 402, 'extra_on_positive': 1, 'negatives': 40, 'neg_frames_fp': 0, 'mean_corner_error': 1.9264862907539921}
